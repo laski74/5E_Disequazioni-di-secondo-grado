@@ -1,0 +1,762 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ENGAGE — Disequazioni 2° Grado</title>
+<script>
+window.MathJax = {
+  tex: { inlineMath: [['\\(','\\)'],['$','$']], displayMath: [['\\[','\\]']] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<style>
+  :root {
+    --accent: #e65100;
+    --accent2: #ff8f00;
+    --bg: #fff8f5;
+    --card: #ffffff;
+    --text: #212121;
+    --subtle: #795548;
+    --font-size: 1rem;
+    --line-height: 1.6;
+  }
+  .dsa-active {
+    --font-size: 1.12rem;
+    --line-height: 1.9;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Segoe UI', Arial, sans-serif;
+    font-size: var(--font-size);
+    line-height: var(--line-height);
+    background: var(--bg);
+    color: var(--text);
+  }
+  .dsa-active body, .dsa-active * { font-family: Arial, sans-serif !important; }
+
+  /* NAV */
+  nav {
+    background: var(--accent);
+    color: #fff;
+    padding: 0 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 54px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: 0 2px 8px rgba(0,0,0,.2);
+  }
+  .nav-left { display: flex; align-items: center; gap: 14px; }
+  .nav-home { color: #fff; text-decoration: none; font-size: .85rem; opacity: .85; }
+  .nav-home:hover { opacity: 1; }
+  .nav-title { font-weight: 700; font-size: 1rem; }
+  .nav-phase { background: rgba(255,255,255,.2); border-radius: 6px; padding: 2px 10px; font-size: .82rem; }
+  .dsa-btn {
+    background: rgba(255,255,255,.18);
+    border: 1.5px solid rgba(255,255,255,.5);
+    color: #fff;
+    border-radius: 8px;
+    padding: 5px 12px;
+    font-size: .8rem;
+    cursor: pointer;
+    font-weight: 600;
+    transition: background .2s;
+  }
+  .dsa-btn:hover { background: rgba(255,255,255,.3); }
+  .nav-links { display: flex; gap: 8px; align-items: center; }
+  .nav-next {
+    background: rgba(255,255,255,.25);
+    color: #fff;
+    text-decoration: none;
+    border-radius: 7px;
+    padding: 6px 14px;
+    font-size: .83rem;
+    font-weight: 700;
+  }
+  .nav-next:hover { background: rgba(255,255,255,.4); }
+
+  /* HERO */
+  .hero {
+    background: linear-gradient(135deg, #e65100, #ff8f00, #ffd54f);
+    color: #fff;
+    padding: 48px 24px 40px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero-badge {
+    display: inline-block;
+    background: rgba(255,255,255,.2);
+    border: 1px solid rgba(255,255,255,.4);
+    border-radius: 20px;
+    padding: 4px 16px;
+    font-size: .78rem;
+    font-weight: 700;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+    margin-bottom: 14px;
+  }
+  .hero h1 { font-size: clamp(1.8rem,4vw,2.8rem); font-weight: 800; margin-bottom: 10px; }
+  .hero-sub { font-size: 1.05rem; opacity: .9; max-width: 520px; margin: 0 auto; line-height: 1.6; }
+
+  /* MAIN */
+  main { max-width: 860px; margin: 0 auto; padding: 36px 20px 60px; }
+
+  /* CARD */
+  .card {
+    background: var(--card);
+    border-radius: 14px;
+    padding: 24px 28px;
+    margin-bottom: 24px;
+    box-shadow: 0 2px 10px rgba(0,0,0,.08);
+  }
+  .card-title {
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: var(--accent);
+    margin-bottom: 14px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  /* QUESTION BOX */
+  .q-box {
+    background: #fff3e0;
+    border-left: 4px solid var(--accent);
+    border-radius: 0 10px 10px 0;
+    padding: 16px 20px;
+    margin: 14px 0;
+    font-size: .95rem;
+    color: #4e342e;
+  }
+  .q-box strong { display: block; margin-bottom: 6px; color: var(--accent); }
+  .dsa-active .q-box { background: #ffe0b2; }
+
+  /* HIGHLIGHT */
+  .hl { background: #fff9c4; padding: 1px 4px; border-radius: 3px; }
+  .dsa-active .hl { background: #ffe082; font-weight: 700; }
+
+  /* ANSWER TEXTAREA */
+  .answer-area {
+    width: 100%;
+    border: 2px solid #ffcc80;
+    border-radius: 8px;
+    padding: 10px 14px;
+    font-size: .93rem;
+    font-family: inherit;
+    resize: vertical;
+    min-height: 70px;
+    background: #fffde7;
+    color: #333;
+    transition: border-color .2s;
+    margin-top: 8px;
+  }
+  .answer-area:focus { border-color: var(--accent); outline: none; }
+
+  /* SIMULATOR */
+  .sim-wrap {
+    background: #fafafa;
+    border: 1.5px solid #ffe0b2;
+    border-radius: 12px;
+    padding: 20px;
+    margin: 16px 0;
+  }
+  .sim-controls {
+    display: flex;
+    gap: 24px;
+    flex-wrap: wrap;
+    align-items: center;
+    margin-bottom: 14px;
+  }
+  .ctrl-group { display: flex; flex-direction: column; gap: 4px; }
+  .ctrl-group label { font-size: .85rem; color: #555; }
+  .ctrl-group input[type=range] { width: 160px; accent-color: var(--accent); }
+  .ctrl-group .val { font-weight: 700; color: var(--accent); }
+
+  canvas { display: block; border-radius: 8px; background: #f0f7ff; border: 1px solid #ddd; }
+
+  .info-panel {
+    margin-top: 14px;
+    background: #e8f5e9;
+    border-radius: 8px;
+    padding: 12px 16px;
+    font-size: .9rem;
+    color: #1b5e20;
+    min-height: 50px;
+  }
+
+  /* STEP */
+  .step {
+    display: flex;
+    gap: 14px;
+    align-items: flex-start;
+    margin-bottom: 14px;
+  }
+  .step-num {
+    background: var(--accent);
+    color: #fff;
+    border-radius: 50%;
+    width: 30px;
+    height: 30px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    font-size: .9rem;
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+  .step-body { flex: 1; font-size: .93rem; }
+  .step-body strong { display: block; margin-bottom: 3px; color: #333; }
+
+  /* REVEAL */
+  .reveal-btn {
+    background: var(--accent);
+    color: #fff;
+    border: none;
+    border-radius: 8px;
+    padding: 8px 18px;
+    font-size: .88rem;
+    font-weight: 700;
+    cursor: pointer;
+    margin-top: 10px;
+    transition: opacity .2s;
+  }
+  .reveal-btn:hover { opacity: .85; }
+  .reveal-content {
+    display: none;
+    margin-top: 12px;
+    background: #e8f5e9;
+    border-radius: 8px;
+    padding: 14px 18px;
+    font-size: .9rem;
+    color: #1b5e20;
+    border-left: 4px solid #43a047;
+  }
+  .reveal-content.open { display: block; }
+
+  /* MATH HIGHLIGHT */
+  .math-box {
+    background: #fff8e1;
+    border: 1.5px solid #ffd54f;
+    border-radius: 8px;
+    padding: 14px 18px;
+    text-align: center;
+    margin: 12px 0;
+    font-size: 1.05rem;
+  }
+
+  /* ANIMATE BTN */
+  .anim-btn {
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    color: #fff;
+    border: none;
+    border-radius: 10px;
+    padding: 10px 22px;
+    font-size: .95rem;
+    font-weight: 700;
+    cursor: pointer;
+    margin-right: 10px;
+    transition: transform .15s;
+  }
+  .anim-btn:hover { transform: scale(1.04); }
+  .anim-btn:disabled { opacity: .5; cursor: default; }
+
+  /* PROGRESS PHASES */
+  .phase-bar {
+    display: flex;
+    gap: 6px;
+    margin-bottom: 28px;
+    justify-content: center;
+  }
+  .phase-dot {
+    width: 36px;
+    height: 8px;
+    border-radius: 4px;
+    background: #ddd;
+  }
+  .phase-dot.active { background: var(--accent); }
+  .phase-dot.done   { background: #a5d6a7; }
+
+  footer {
+    text-align: center;
+    padding: 22px;
+    font-size: .8rem;
+    color: #90a4ae;
+    border-top: 1px solid #e0e0e0;
+  }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-left">
+    <a href="index.html" class="nav-home">← Indice</a>
+    <span class="nav-title">Disequazioni 2° Grado</span>
+    <span class="nav-phase">① ENGAGE</span>
+  </div>
+  <div class="nav-links">
+    <button class="dsa-btn" onclick="toggleDSA()">♿ Modalità DSA</button>
+    <a href="explore.html" class="nav-next">Fase 2: EXPLORE →</a>
+  </div>
+</nav>
+
+<!-- HERO -->
+<header class="hero">
+  <div class="hero-badge">Fase 1 di 5 · ENGAGE · Aggancia la Curiosità</div>
+  <h1>🚀 Il Drone e il Palazzo</h1>
+  <p class="hero-sub">Un drone sale e scende lungo un palazzo. Un problema reale ti porta
+  dentro la matematica in modo naturale.</p>
+</header>
+
+<main>
+
+  <!-- BARRA PROGRESSO -->
+  <div class="phase-bar">
+    <div class="phase-dot active"></div>
+    <div class="phase-dot"></div>
+    <div class="phase-dot"></div>
+    <div class="phase-dot"></div>
+    <div class="phase-dot"></div>
+  </div>
+
+  <!-- SCENARIO -->
+  <div class="card">
+    <div class="card-title">🎬 La Situazione</div>
+    <p style="margin-bottom:12px">Un drone viene lanciato dal basso e sale lungo la facciata di un palazzo.
+    La sua <strong>altezza in metri</strong> rispetto al suolo è descritta dalla legge:</p>
+
+    <div class="math-box">
+      \[ h(t) = -2t^2 + 12t \quad \text{(metri, con } t \text{ in secondi)} \]
+    </div>
+
+    <p style="margin-bottom:10px">Il drone parte da terra (\(h=0\)) al tempo \(t=0\).</p>
+
+    <div class="q-box">
+      <strong>💭 Prima di fare calcoli — cosa prevedi?</strong>
+      Il drone salirà e poi scenderà. Quando pensi che raggiunga l'altezza massima?
+      Per quanto tempo rimane <span class="hl">sopra i 10 metri</span>?
+    </div>
+    <textarea class="answer-area" placeholder="Scrivi la tua previsione qui... (es: penso circa 3 secondi, perché...)"></textarea>
+  </div>
+
+  <!-- SIMULATORE ANIMATO -->
+  <div class="card">
+    <div class="card-title">🖥️ Simulatore — Guarda il Drone in Azione</div>
+    <p style="margin-bottom:14px;color:#555;font-size:.9rem">
+      Premi <strong>Avvia</strong> per vedere il drone muoversi. La linea rossa segna i 10 m.
+      Usa lo slider per cambiare la soglia.
+    </p>
+
+    <div class="sim-controls">
+      <div class="ctrl-group">
+        <label>Soglia altezza: <span class="val" id="soglia-val">10</span> m</label>
+        <input type="range" id="soglia" min="0" max="18" value="10" step="1"
+               oninput="updateSoglia()">
+      </div>
+      <div class="ctrl-group">
+        <label>Velocità animazione:</label>
+        <select id="vel-sel" style="padding:4px 8px;border-radius:6px;border:1.5px solid #ffcc80;">
+          <option value="0.5">Lenta</option>
+          <option value="1" selected>Normale</option>
+          <option value="2">Veloce</option>
+        </select>
+      </div>
+    </div>
+
+    <div style="display:flex;gap:10px;margin-bottom:14px;flex-wrap:wrap">
+      <button class="anim-btn" id="avvia-btn" onclick="avviaSim()">▶ Avvia</button>
+      <button class="anim-btn" onclick="resetSim()" style="background:#607d8b">⟳ Riavvia</button>
+    </div>
+
+    <canvas id="sim-canvas" width="780" height="320" style="width:100%;max-width:780px"></canvas>
+
+    <div class="info-panel" id="info-panel">
+      Premi <strong>Avvia</strong> per iniziare la simulazione.
+    </div>
+  </div>
+
+  <!-- DOMANDE GUIDA -->
+  <div class="card">
+    <div class="card-title">❓ Domande di Indagine</div>
+    <p style="color:#555;font-size:.9rem;margin-bottom:16px">
+      Rispondi a queste domande <em>dopo aver osservato il simulatore</em>.
+      Non preoccuparti di essere preciso/a: l'importante è ragionare.
+    </p>
+
+    <div class="step">
+      <div class="step-num">1</div>
+      <div class="step-body">
+        <strong>Il drone tocca il suolo (\(h=0\)) esattamente in due istanti. Quali?</strong>
+        <textarea class="answer-area" placeholder="t = ... e t = ... perché..."></textarea>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="step-num">2</div>
+      <div class="step-body">
+        <strong>L'altezza massima si raggiunge a metà del volo? Come lo sai?</strong>
+        <textarea class="answer-area" placeholder="Sì / No, perché..."></textarea>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="step-num">3</div>
+      <div class="step-body">
+        <strong>Immagina di dover rispondere: "Per quanto tempo il drone è sopra 10 m?"
+        Come tradurresti questa domanda in matematica?</strong>
+        <textarea class="answer-area" placeholder="Devo trovare i valori di t per cui h(t) ... 10, cioè..."></textarea>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="step-num">4</div>
+      <div class="step-body">
+        <strong>Sposta il cursore della soglia su 18 m. Cosa noti? Come mai?</strong>
+        <textarea class="answer-area" placeholder="Quando la soglia è 18 m accade che..."></textarea>
+      </div>
+    </div>
+  </div>
+
+  <!-- LA DISEQUAZIONE -->
+  <div class="card">
+    <div class="card-title">💡 Dal Problema alla Matematica</div>
+    <p style="margin-bottom:12px">La domanda <em>"Per quanto tempo il drone è sopra i 10 m?"</em>
+    si traduce in matematica così:</p>
+
+    <div class="math-box">
+      \[ h(t) > 10 \quad \Longrightarrow \quad -2t^2 + 12t > 10 \]
+    </div>
+
+    <p style="margin-bottom:12px">Questa è una <strong class="hl">disequazione di 2° grado</strong>!
+    Dobbiamo trovare tutti i valori di \(t\) per cui questa relazione è vera.</p>
+
+    <div class="step">
+      <div class="step-num">→</div>
+      <div class="step-body">
+        <strong>Porto in forma normale (tutto a sinistra, zero a destra):</strong>
+        <div class="math-box" style="text-align:left;padding:10px 16px">
+          \[ -2t^2 + 12t - 10 > 0 \quad \xrightarrow{\div (-2)} \quad t^2 - 6t + 5 < 0 \]
+          <span style="font-size:.82rem;color:#e65100">⚠️ Divido per −2 negativo → inverto il verso!</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="q-box">
+      <strong>🤔 Senza ancora sapere il metodo formale:</strong>
+      Dal simulatore, hai visto che il drone è sopra i 10 m in un certo intervallo di tempo.
+      Come pensi di trovare quell'intervallo risolvendo \(t^2 - 6t + 5 &lt; 0\)?
+    </div>
+    <textarea class="answer-area" placeholder="Secondo me si potrebbe... (non servono calcoli precisi, solo idee!)"></textarea>
+
+    <button class="reveal-btn" onclick="toggleReveal('rv1')">Verifica l'intuizione →</button>
+    <div class="reveal-content" id="rv1">
+      <strong>Perfetto ragionamento!</strong> Le radici di \(t^2 - 6t + 5 = 0\) sono
+      \(t_1 = 1\) e \(t_2 = 5\). La parabola (con \(a > 0\)) è <em>sotto</em> l'asse x
+      tra le radici, quindi la soluzione è \(1 &lt; t &lt; 5\).
+      Il drone sta sopra i 10 m per <strong>4 secondi</strong> (da \(t=1\) a \(t=5\)).
+    </div>
+  </div>
+
+  <!-- COLLEGAMENTO PARABOLA -->
+  <div class="card">
+    <div class="card-title">📈 Il Grafico ti Racconta Tutto</div>
+    <p style="margin-bottom:14px;color:#555;font-size:.9rem">
+      Guarda il grafico di \(f(t) = t^2 - 6t + 5\): la disequazione \(f(t) &lt; 0\)
+      corrisponde alla parte di grafico <strong>sotto</strong> l'asse delle ascisse.
+    </p>
+
+    <canvas id="graph-canvas" width="600" height="260" style="width:100%;max-width:600px;margin:0 auto;display:block"></canvas>
+
+    <div style="margin-top:14px;display:flex;gap:14px;flex-wrap:wrap;font-size:.88rem">
+      <span style="display:flex;align-items:center;gap:6px">
+        <span style="background:#c8e6c9;width:20px;height:14px;border-radius:3px;display:inline-block"></span>
+        Zona dove \(f(t) &lt; 0\) = drone sopra 10 m
+      </span>
+      <span style="display:flex;align-items:center;gap:6px">
+        <span style="background:#ffcdd2;width:20px;height:14px;border-radius:3px;display:inline-block"></span>
+        Zona dove \(f(t) &gt; 0\) = drone sotto 10 m
+      </span>
+    </div>
+
+    <div class="q-box" style="margin-top:14px">
+      <strong>🔑 La connessione fondamentale:</strong>
+      Risolvere una disequazione di 2° grado = capire <em>dove</em> la parabola sta
+      sopra o sotto l'asse x. La curva e l'algebra raccontano la stessa storia!
+    </div>
+  </div>
+
+  <!-- RIEPILOGO -->
+  <div class="card" style="border-left:4px solid var(--accent)">
+    <div class="card-title">🧭 Dove siamo arrivati?</div>
+    <div class="step">
+      <div class="step-num">✓</div>
+      <div class="step-body"><strong>Abbiamo visto</strong> un problema reale che porta naturalmente a una disequazione di 2° grado.</div>
+    </div>
+    <div class="step">
+      <div class="step-num">✓</div>
+      <div class="step-body"><strong>Abbiamo intuito</strong> che la soluzione è un intervallo di valori, non un singolo numero.</div>
+    </div>
+    <div class="step">
+      <div class="step-num">✓</div>
+      <div class="step-body"><strong>Abbiamo collegato</strong> la disequazione al grafico della parabola.</div>
+    </div>
+    <div style="margin-top:16px;text-align:center">
+      <a href="explore.html" style="display:inline-flex;align-items:center;gap:8px;background:var(--accent);color:#fff;text-decoration:none;border-radius:10px;padding:12px 28px;font-weight:700;font-size:1rem">
+        Avanti: EXPLORE — Esplora la Parabola →
+      </a>
+    </div>
+  </div>
+
+</main>
+
+<footer>
+  Prof. Lascala Marco · ENGAGE — Fase 1/5 &nbsp;|&nbsp;
+  <a href="index.html" style="color:#90a4ae">← Torna all'indice</a>
+</footer>
+
+<script>
+/* ══ DSA TOGGLE ══ */
+function toggleDSA() {
+  document.documentElement.classList.toggle('dsa-active');
+  document.body.classList.toggle('dsa-active');
+}
+
+function toggleReveal(id) {
+  document.getElementById(id).classList.toggle('open');
+}
+
+/* ══ SIMULATORE DRONE ══ */
+const canvas = document.getElementById('sim-canvas');
+const ctx = canvas.getContext('2d');
+let animId = null;
+let t = 0;
+let soglia = 10;
+let running = false;
+
+function h(t) { return -2*t*t + 12*t; }
+
+function updateSoglia() {
+  soglia = parseInt(document.getElementById('soglia').value);
+  document.getElementById('soglia-val').textContent = soglia;
+  if (!running) drawFrame(t);
+}
+
+function avviaSim() {
+  if (running) return;
+  running = true;
+  document.getElementById('avvia-btn').disabled = true;
+  t = 0;
+  animateDrone();
+}
+
+function resetSim() {
+  cancelAnimationFrame(animId);
+  running = false;
+  t = 0;
+  document.getElementById('avvia-btn').disabled = false;
+  drawFrame(0);
+  document.getElementById('info-panel').innerHTML = 'Premi <strong>Avvia</strong> per iniziare la simulazione.';
+}
+
+function animateDrone() {
+  const vel = parseFloat(document.getElementById('vel-sel').value);
+  t += 0.04 * vel;
+  if (t > 6.2) {
+    running = false;
+    document.getElementById('avvia-btn').disabled = false;
+    drawFrame(6);
+    document.getElementById('info-panel').innerHTML = '✅ Simulazione completata! Il drone ha completato la traiettoria.';
+    return;
+  }
+  drawFrame(t);
+  // update info
+  const ht = Math.max(0, h(t));
+  const aboveSoglia = ht > soglia;
+  const infoEl = document.getElementById('info-panel');
+  infoEl.innerHTML = `⏱️ <strong>t = ${t.toFixed(2)} s</strong> &nbsp;|&nbsp;
+    📏 <strong>h = ${ht.toFixed(1)} m</strong> &nbsp;|&nbsp;
+    ${aboveSoglia
+      ? `<span style="color:#1b5e20;font-weight:700">✈️ Sopra la soglia (${soglia} m)</span>`
+      : `<span style="color:#c62828;font-weight:700">⬇️ Sotto la soglia (${soglia} m)</span>`}`;
+  animId = requestAnimationFrame(animateDrone);
+}
+
+function drawFrame(tCur) {
+  const W = canvas.width, H = canvas.height;
+  const TMAX = 6, HMAX = 20;
+  const PAD = { l: 52, r: 20, t: 20, b: 44 };
+  const gW = W - PAD.l - PAD.r;
+  const gH = H - PAD.t - PAD.b;
+  const toX = t => PAD.l + (t / TMAX) * gW;
+  const toY = h => PAD.t + gH - (Math.max(0, h) / HMAX) * gH;
+
+  ctx.clearRect(0, 0, W, H);
+
+  // BG
+  ctx.fillStyle = '#f0f7ff';
+  ctx.fillRect(0, 0, W, H);
+
+  // Soglia band
+  const sy = toY(soglia);
+  ctx.fillStyle = 'rgba(200,230,201,0.35)';
+  ctx.fillRect(PAD.l, PAD.t, gW, sy - PAD.t);
+  ctx.fillStyle = 'rgba(255,205,210,0.35)';
+  ctx.fillRect(PAD.l, sy, gW, PAD.t + gH - sy);
+
+  // Grid
+  ctx.strokeStyle = '#ddd'; ctx.lineWidth = 1;
+  for (let hi = 0; hi <= HMAX; hi += 5) {
+    const y = toY(hi);
+    ctx.beginPath(); ctx.moveTo(PAD.l, y); ctx.lineTo(W - PAD.r, y); ctx.stroke();
+    ctx.fillStyle = '#777'; ctx.font = '11px Arial'; ctx.textAlign = 'right';
+    ctx.fillText(hi + ' m', PAD.l - 4, y + 4);
+  }
+  for (let ti = 0; ti <= TMAX; ti++) {
+    const x = toX(ti);
+    ctx.beginPath(); ctx.moveTo(x, PAD.t); ctx.lineTo(x, PAD.t + gH); ctx.stroke();
+    ctx.fillStyle = '#777'; ctx.font = '11px Arial'; ctx.textAlign = 'center';
+    ctx.fillText(ti + 's', x, PAD.t + gH + 16);
+  }
+
+  // Axes
+  ctx.strokeStyle = '#555'; ctx.lineWidth = 1.5;
+  ctx.beginPath(); ctx.moveTo(PAD.l, PAD.t); ctx.lineTo(PAD.l, PAD.t + gH); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(PAD.l, PAD.t + gH); ctx.lineTo(W - PAD.r, PAD.t + gH); ctx.stroke();
+
+  // Soglia line
+  ctx.strokeStyle = '#e53935'; ctx.lineWidth = 2; ctx.setLineDash([6, 4]);
+  ctx.beginPath(); ctx.moveTo(PAD.l, sy); ctx.lineTo(W - PAD.r, sy); ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.fillStyle = '#e53935'; ctx.font = 'bold 11px Arial'; ctx.textAlign = 'left';
+  ctx.fillText('Soglia: ' + soglia + ' m', PAD.l + 4, sy - 5);
+
+  // Parabola trail
+  ctx.strokeStyle = '#1565c0'; ctx.lineWidth = 2.5;
+  ctx.beginPath();
+  let first = true;
+  for (let ti = 0; ti <= Math.min(tCur, TMAX); ti += 0.05) {
+    const x = toX(ti), y = toY(h(ti));
+    if (first) { ctx.moveTo(x, y); first = false; }
+    else ctx.lineTo(x, y);
+  }
+  ctx.stroke();
+
+  // Drone
+  const ht = h(tCur);
+  const dx = toX(tCur);
+  const dy = toY(Math.max(0, ht));
+  // Shadow
+  ctx.fillStyle = 'rgba(0,0,0,.12)';
+  ctx.beginPath(); ctx.ellipse(dx, toY(0) + 3, 12, 4, 0, 0, Math.PI*2); ctx.fill();
+  // Body
+  ctx.fillStyle = ht > soglia ? '#43a047' : '#1565c0';
+  ctx.beginPath(); ctx.arc(dx, dy, 10, 0, Math.PI*2); ctx.fill();
+  ctx.fillStyle = '#fff'; ctx.font = 'bold 13px Arial'; ctx.textAlign = 'center';
+  ctx.fillText('✈', dx, dy + 5);
+
+  // h(t) label
+  if (tCur > 0) {
+    ctx.fillStyle = '#333'; ctx.font = 'bold 10px Arial'; ctx.textAlign = 'left';
+    ctx.fillText('h=' + Math.max(0, ht).toFixed(1) + 'm', dx + 13, dy - 5);
+  }
+
+  // Axis labels
+  ctx.fillStyle = '#555'; ctx.font = 'bold 12px Arial'; ctx.textAlign = 'center';
+  ctx.fillText('tempo (s)', PAD.l + gW/2, H - 4);
+  ctx.save(); ctx.translate(13, PAD.t + gH/2); ctx.rotate(-Math.PI/2);
+  ctx.fillText('altezza (m)', 0, 0); ctx.restore();
+}
+
+/* ══ GRAPH CANVAS ══ */
+function drawGraph() {
+  const cv = document.getElementById('graph-canvas');
+  const c = cv.getContext('2d');
+  const W = cv.width, H = cv.height;
+  const PAD = { l: 50, r: 20, t: 20, b: 40 };
+  const gW = W - PAD.l - PAD.r, gH = H - PAD.t - PAD.b;
+
+  const TMIN = -0.5, TMAX = 6.5;
+  const YMIN = -3, YMAX = 10;
+  const toX = t => PAD.l + (t - TMIN)/(TMAX - TMIN) * gW;
+  const toY = y => PAD.t + gH - (y - YMIN)/(YMAX - YMIN) * gH;
+
+  const f = t => t*t - 6*t + 5;
+
+  c.clearRect(0, 0, W, H);
+  c.fillStyle = '#fafafa'; c.fillRect(0, 0, W, H);
+
+  // Shade negative zone (between roots t=1, t=5)
+  c.fillStyle = 'rgba(200,230,201,0.5)';
+  c.fillRect(toX(1), toY(0), toX(5)-toX(1), toY(YMIN)-toY(0));
+  c.fillStyle = 'rgba(255,205,210,0.4)';
+  c.fillRect(PAD.l, PAD.t, toX(1)-PAD.l, gH);
+  c.fillRect(toX(5), PAD.t, gW-(toX(5)-PAD.l), gH);
+
+  // Grid & Axes
+  c.strokeStyle = '#e0e0e0'; c.lineWidth = 1;
+  for (let y = Math.ceil(YMIN); y <= YMAX; y += 2) {
+    c.beginPath(); c.moveTo(PAD.l, toY(y)); c.lineTo(W-PAD.r, toY(y)); c.stroke();
+    c.fillStyle = '#888'; c.font = '10px Arial'; c.textAlign = 'right';
+    c.fillText(y, PAD.l - 4, toY(y) + 3);
+  }
+  for (let x = 0; x <= 6; x++) {
+    c.beginPath(); c.moveTo(toX(x), PAD.t); c.lineTo(toX(x), PAD.t+gH); c.stroke();
+    c.fillStyle = '#888'; c.font = '10px Arial'; c.textAlign = 'center';
+    c.fillText(x, toX(x), PAD.t+gH+14);
+  }
+
+  // Main axes
+  c.strokeStyle = '#444'; c.lineWidth = 1.5;
+  c.beginPath(); c.moveTo(toX(TMIN), toY(0)); c.lineTo(toX(TMAX), toY(0)); c.stroke();
+  c.beginPath(); c.moveTo(toX(0), PAD.t); c.lineTo(toX(0), PAD.t+gH); c.stroke();
+
+  // Parabola
+  c.strokeStyle = '#1565c0'; c.lineWidth = 2.5;
+  c.beginPath();
+  let first = true;
+  for (let ti = TMIN; ti <= TMAX; ti += 0.05) {
+    const x = toX(ti), y = toY(f(ti));
+    if (y < -30 || y > H+30) { first=true; continue; }
+    if (first) { c.moveTo(x,y); first=false; }
+    else c.lineTo(x,y);
+  }
+  c.stroke();
+
+  // Roots
+  [1, 5].forEach((root, i) => {
+    c.fillStyle = '#e53935';
+    c.beginPath(); c.arc(toX(root), toY(0), 6, 0, Math.PI*2); c.fill();
+    c.fillStyle = '#e53935'; c.font = 'bold 11px Arial'; c.textAlign = 'center';
+    c.fillText('t' + (i===0?'₁':'₂') + '=' + root, toX(root), toY(0)-10);
+  });
+
+  // Labels
+  c.fillStyle = '#1b5e20'; c.font = 'bold 11px Arial'; c.textAlign = 'center';
+  c.fillText('f(t) < 0', toX(3), toY(-1.5));
+  c.fillText('Drone sopra 10m', toX(3), toY(-2.3));
+
+  c.fillStyle = '#555'; c.font = 'bold 12px Arial';
+  c.fillText('t (secondi)', PAD.l+gW/2, H-4);
+  c.save(); c.translate(12, PAD.t+gH/2); c.rotate(-Math.PI/2);
+  c.fillText('f(t) = t²−6t+5', 0, 0); c.restore();
+}
+
+window.addEventListener('load', () => {
+  drawFrame(0);
+  drawGraph();
+  if (window.MathJax) MathJax.typesetPromise();
+});
+
+window.addEventListener('resize', () => {
+  drawFrame(t);
+  drawGraph();
+});
+</script>
+</body>
+</html>

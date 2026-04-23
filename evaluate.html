@@ -1,0 +1,559 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EVALUATE — Disequazioni 2° Grado</title>
+<script>
+window.MathJax = {
+  tex: { inlineMath: [['\\(','\\)'],['$','$']], displayMath: [['\\[','\\]']] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<style>
+  :root { --accent:#b71c1c; --accent2:#e53935; --bg:#fff5f5; --card:#fff; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  body { font-family:'Segoe UI',Arial,sans-serif; font-size:1rem; line-height:1.65; background:var(--bg); color:#212121; }
+  .dsa-active * { font-family:Arial,sans-serif!important; font-size:1.12rem!important; line-height:1.95!important; }
+  .dsa-active .option-label { padding:14px 18px!important; }
+
+  nav { background:var(--accent); color:#fff; padding:0 20px; display:flex; align-items:center; justify-content:space-between; height:54px; position:sticky; top:0; z-index:100; box-shadow:0 2px 8px rgba(0,0,0,.2); }
+  .nav-left { display:flex; align-items:center; gap:14px; }
+  .nav-home { color:#fff; text-decoration:none; font-size:.85rem; opacity:.85; }
+  .nav-title { font-weight:700; }
+  .nav-phase { background:rgba(255,255,255,.2); border-radius:6px; padding:2px 10px; font-size:.82rem; }
+  .dsa-btn { background:rgba(255,255,255,.18); border:1.5px solid rgba(255,255,255,.5); color:#fff; border-radius:8px; padding:5px 12px; font-size:.8rem; cursor:pointer; font-weight:600; }
+  .nav-links { display:flex; gap:8px; align-items:center; }
+  .nav-prev { background:rgba(255,255,255,.15); color:#fff; text-decoration:none; border-radius:7px; padding:6px 14px; font-size:.83rem; font-weight:700; }
+
+  .hero { background:linear-gradient(135deg,#b71c1c,#e53935,#ff7043); color:#fff; padding:44px 24px 36px; text-align:center; }
+  .hero-badge { display:inline-block; background:rgba(255,255,255,.2); border:1px solid rgba(255,255,255,.4); border-radius:20px; padding:4px 16px; font-size:.78rem; font-weight:700; letter-spacing:.1em; text-transform:uppercase; margin-bottom:14px; }
+  .hero h1 { font-size:clamp(1.6rem,4vw,2.6rem); font-weight:800; margin-bottom:10px; }
+  .hero-sub { font-size:1rem; opacity:.9; max-width:500px; margin:0 auto; }
+
+  main { max-width:820px; margin:0 auto; padding:32px 20px 60px; }
+
+  .card { background:var(--card); border-radius:14px; padding:24px 28px; margin-bottom:24px; box-shadow:0 2px 10px rgba(0,0,0,.08); }
+  .card-title { font-size:1.1rem; font-weight:700; color:var(--accent); margin-bottom:14px; }
+
+  /* Progress bar */
+  .phase-bar { display:flex; gap:6px; margin-bottom:28px; justify-content:center; }
+  .phase-dot { width:36px; height:8px; border-radius:4px; background:#ddd; }
+  .phase-dot.done { background:#ef9a9a; }
+  .phase-dot.active { background:var(--accent); }
+
+  /* QUIZ PROGRESS */
+  .quiz-progress { background:#f5f5f5; border-radius:10px; padding:14px 20px; margin-bottom:20px; display:flex; align-items:center; gap:16px; flex-wrap:wrap; }
+  .progress-bar { flex:1; background:#ffcdd2; border-radius:10px; height:12px; overflow:hidden; min-width:120px; }
+  .progress-fill { background:var(--accent); height:100%; border-radius:10px; transition:width .4s; }
+  .progress-label { font-size:.9rem; font-weight:700; color:var(--accent); white-space:nowrap; }
+  .score-label { font-size:.9rem; color:#555; white-space:nowrap; }
+
+  /* QUESTION */
+  .question-card { background:#fff; border-radius:14px; box-shadow:0 2px 10px rgba(0,0,0,.08); overflow:hidden; margin-bottom:20px; display:none; }
+  .question-card.active { display:block; }
+  .q-header { background:linear-gradient(90deg,var(--accent),var(--accent2)); color:#fff; padding:16px 24px; display:flex; align-items:center; gap:12px; }
+  .q-num { background:rgba(255,255,255,.25); border-radius:50%; width:32px; height:32px; display:flex; align-items:center; justify-content:center; font-weight:800; font-size:.9rem; flex-shrink:0; }
+  .q-cat { font-size:.78rem; opacity:.8; }
+  .q-text { font-size:1rem; font-weight:600; }
+  .q-body { padding:20px 24px; }
+
+  /* OPTIONS */
+  .options { display:flex; flex-direction:column; gap:10px; margin:14px 0; }
+  .option-item { position:relative; }
+  .option-item input[type=radio] { position:absolute; opacity:0; width:0; height:0; }
+  .option-label {
+    display:flex; align-items:center; gap:12px;
+    padding:11px 16px;
+    border:2px solid #ffcdd2;
+    border-radius:10px;
+    cursor:pointer;
+    font-size:.92rem;
+    transition:background .15s, border-color .15s;
+    user-select:none;
+  }
+  .option-label:hover { background:#fff5f5; border-color:var(--accent2); }
+  .option-item input:checked + .option-label { background:#fff0f0; border-color:var(--accent); font-weight:600; }
+  .option-label .opt-letter { background:var(--accent); color:#fff; border-radius:50%; width:24px; height:24px; display:flex; align-items:center; justify-content:center; font-size:.78rem; font-weight:700; flex-shrink:0; }
+
+  /* FEEDBACK */
+  .option-label.correct { background:#e8f5e9!important; border-color:#43a047!important; }
+  .option-label.wrong   { background:#ffebee!important; border-color:#e53935!important; }
+  .option-label.reveal  { background:#e3f2fd!important; border-color:#1565c0!important; }
+
+  .feedback-box { border-radius:8px; padding:12px 16px; margin-top:12px; font-size:.88rem; display:none; }
+  .feedback-box.correct { background:#e8f5e9; border-left:4px solid #43a047; color:#1b5e20; display:block; }
+  .feedback-box.wrong   { background:#ffebee; border-left:4px solid #e53935; color:#b71c1c; display:block; }
+
+  /* BUTTONS */
+  .btn-row { display:flex; gap:10px; margin-top:16px; flex-wrap:wrap; }
+  .btn { border:none; border-radius:8px; padding:10px 20px; font-size:.9rem; font-weight:700; cursor:pointer; transition:opacity .15s; }
+  .btn-check { background:var(--accent); color:#fff; }
+  .btn-next  { background:#1565c0; color:#fff; display:none; }
+  .btn-skip  { background:#607d8b; color:#fff; }
+  .btn:hover { opacity:.85; }
+
+  /* RESULT PAGE */
+  .result-page { display:none; }
+  .result-page.show { display:block; }
+  .score-circle { width:120px; height:120px; border-radius:50%; display:flex; flex-direction:column; align-items:center; justify-content:center; margin:0 auto 20px; font-size:2rem; font-weight:800; color:#fff; border:4px solid rgba(255,255,255,.3); }
+  .score-grade { font-size:.75rem; font-weight:700; letter-spacing:.1em; text-transform:uppercase; opacity:.85; }
+  .result-breakdown { display:grid; grid-template-columns:repeat(auto-fit,minmax(140px,1fr)); gap:12px; margin:20px 0; }
+  .breakdown-item { background:#f5f5f5; border-radius:10px; padding:14px; text-align:center; }
+  .breakdown-item .num { font-size:1.5rem; font-weight:800; color:var(--accent); }
+  .breakdown-item .lbl { font-size:.8rem; color:#666; margin-top:2px; }
+
+  /* TOPIC ANALYSIS */
+  .topic-bar { display:flex; align-items:center; gap:10px; margin-bottom:8px; }
+  .topic-name { font-size:.85rem; color:#444; min-width:180px; }
+  .topic-track { flex:1; background:#eee; border-radius:6px; height:10px; overflow:hidden; }
+  .topic-fill { height:100%; border-radius:6px; transition:width .6s; }
+
+  /* REVIEW */
+  .review-item { border:2px solid #ddd; border-radius:10px; padding:14px 18px; margin-bottom:12px; }
+  .review-item.correct-r { border-color:#43a047; background:#f9fbe7; }
+  .review-item.wrong-r   { border-color:#e53935; background:#fff5f5; }
+  .review-badge { display:inline-block; border-radius:5px; padding:2px 8px; font-size:.75rem; font-weight:700; margin-bottom:6px; }
+  .review-badge.ok  { background:#c8e6c9; color:#1b5e20; }
+  .review-badge.err { background:#ffcdd2; color:#b71c1c; }
+
+  .hint-box { background:#fff3e0; border-left:3px solid #ffa726; border-radius:0 7px 7px 0; padding:10px 14px; font-size:.84rem; margin-top:8px; color:#e65100; }
+
+  .restart-btn { background:var(--accent); color:#fff; border:none; border-radius:10px; padding:12px 28px; font-size:1rem; font-weight:700; cursor:pointer; }
+  .restart-btn:hover { opacity:.85; }
+
+  footer { text-align:center; padding:22px; font-size:.8rem; color:#90a4ae; border-top:1px solid #e0e0e0; }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-left">
+    <a href="index.html" class="nav-home">← Indice</a>
+    <span class="nav-title">Disequazioni 2° Grado</span>
+    <span class="nav-phase">⑤ EVALUATE</span>
+  </div>
+  <div class="nav-links">
+    <button class="dsa-btn" onclick="toggleDSA()">♿ DSA</button>
+    <a href="elaborate.html" class="nav-prev">← Elaborate</a>
+  </div>
+</nav>
+
+<header class="hero">
+  <div class="hero-badge">Fase 5 di 5 · EVALUATE · Autovalutazione</div>
+  <h1>✅ Verifica le tue Competenze</h1>
+  <p class="hero-sub">10 domande, feedback immediato, analisi dei punti di forza e debolezza.</p>
+</header>
+
+<main>
+
+  <div class="phase-bar">
+    <div class="phase-dot done"></div>
+    <div class="phase-dot done"></div>
+    <div class="phase-dot done"></div>
+    <div class="phase-dot done"></div>
+    <div class="phase-dot active"></div>
+  </div>
+
+  <!-- INTRO -->
+  <div class="card" id="intro-card">
+    <div class="card-title">📋 Istruzioni</div>
+    <ul style="margin-left:20px;font-size:.93rem;color:#444;margin-bottom:16px">
+      <li style="margin-bottom:6px">Il quiz ha <strong>10 domande</strong> su tutti i tipi di disequazione.</li>
+      <li style="margin-bottom:6px">Per ogni domanda scegli la risposta e premi <strong>Verifica</strong>.</li>
+      <li style="margin-bottom:6px">Riceverai feedback immediato con spiegazione.</li>
+      <li style="margin-bottom:6px">Alla fine vedrai l'analisi dei tuoi punti di forza.</li>
+    </ul>
+    <div style="background:#fff3e0;border-left:4px solid #ffa726;border-radius:0 10px 10px 0;padding:12px 16px;margin-bottom:16px;font-size:.9rem;color:#e65100">
+      <strong>💡 Non è un voto!</strong> Questa è una autovalutazione per capire cosa hai imparato
+      e cosa ripassare. Rispondi con calma.
+    </div>
+    <button class="btn btn-check" onclick="startQuiz()" style="font-size:1rem;padding:12px 28px;background:var(--accent)">
+      🚀 Inizia il Quiz
+    </button>
+  </div>
+
+  <!-- PROGRESS -->
+  <div class="quiz-progress" id="quiz-progress" style="display:none">
+    <div class="progress-label" id="prog-label">Domanda 1/10</div>
+    <div class="progress-bar">
+      <div class="progress-fill" id="prog-fill" style="width:10%"></div>
+    </div>
+    <div class="score-label" id="score-label">Punteggio: 0/0</div>
+  </div>
+
+  <!-- QUIZ QUESTIONS -->
+  <div id="quiz-area"></div>
+
+  <!-- RESULT PAGE -->
+  <div class="result-page" id="result-page">
+
+    <div class="card" style="text-align:center">
+      <div id="score-circle" class="score-circle" style="background:#b71c1c">
+        <span id="score-pct">0%</span>
+        <span class="score-grade" id="score-grade">—</span>
+      </div>
+      <h2 style="font-size:1.3rem;margin-bottom:6px" id="result-title">Risultato</h2>
+      <p style="color:#666;margin-bottom:20px" id="result-msg"></p>
+
+      <div class="result-breakdown">
+        <div class="breakdown-item">
+          <div class="num" id="rb-correct" style="color:#1b5e20">—</div>
+          <div class="lbl">Risposte corrette</div>
+        </div>
+        <div class="breakdown-item">
+          <div class="num" id="rb-wrong" style="color:#b71c1c">—</div>
+          <div class="lbl">Da rivedere</div>
+        </div>
+        <div class="breakdown-item">
+          <div class="num" id="rb-pct" style="color:var(--accent)">—</div>
+          <div class="lbl">Percentuale</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TOPIC ANALYSIS -->
+    <div class="card">
+      <div class="card-title">📊 Analisi per argomento</div>
+      <div id="topic-analysis"></div>
+    </div>
+
+    <!-- REVIEW -->
+    <div class="card">
+      <div class="card-title">📋 Revisione delle domande</div>
+      <div id="review-area"></div>
+    </div>
+
+    <div style="text-align:center;margin-top:20px">
+      <button class="restart-btn" onclick="restartQuiz()">🔄 Ripeti il Quiz</button>
+      <a href="index.html" style="display:inline-block;margin-left:14px;color:var(--accent);text-decoration:none;font-weight:700;font-size:.95rem">← Torna all'indice</a>
+    </div>
+  </div>
+
+</main>
+
+<footer>
+  Prof. Lascala Marco · EVALUATE — Fase 5/5 &nbsp;|&nbsp;
+  <a href="index.html" style="color:#90a4ae">← Torna all'indice</a>
+</footer>
+
+<script>
+/* ── DSA ── */
+function toggleDSA() { document.body.classList.toggle('dsa-active'); }
+
+/* ══════════════════════ QUIZ DATA ══════════════════════ */
+const QUESTIONS = [
+  {
+    id:1, cat:'Forma normale',
+    text:'Qual è la forma normale di una disequazione di 2° grado?',
+    options:[
+      'ax² + bx + c □ 0 con a ≠ 0',
+      'ax² + bx + c = 0',
+      'ax + b □ 0',
+      'ax² □ 0',
+    ],
+    correct:0,
+    explain:'La forma normale è \\(ax^2 + bx + c \\square 0\\) con \\(a \\neq 0\\). Il coefficiente \\(a\\) deve essere diverso da zero per avere un polinomio di secondo grado.',
+    topic:'Definizione'
+  },
+  {
+    id:2, cat:'Discriminante',
+    text:'Se Δ > 0 e a > 0, la soluzione di ax² + bx + c > 0 è:',
+    options:[
+      'x₁ < x < x₂ (interno)',
+      'x < x₁ oppure x > x₂ (esterno)',
+      'Tutti i reali',
+      'Insieme vuoto',
+    ],
+    correct:1,
+    explain:'Con \\(\\Delta > 0\\) e \\(a > 0\\), la parabola è concava verso l\'alto. È positiva (sopra l\'asse) all\'esterno delle radici: \\(x < x_1\\) oppure \\(x > x_2\\).',
+    topic:'Caso Δ > 0'
+  },
+  {
+    id:3, cat:'Risoluzione',
+    text:'La soluzione di x² - 5x + 6 < 0 è:',
+    options:[
+      '(-∞, 2) ∪ (3, +∞)',
+      '(2, 3)',
+      '[2, 3]',
+      '∅',
+    ],
+    correct:1,
+    explain:'Le radici sono \\(x_1=2\\) e \\(x_2=3\\). Con \\(a=1>0\\) e \\(<0\\), la soluzione è l\'intervallo interno: \\((2, 3)\\) (aperto perché la disuguaglianza è stretta).',
+    topic:'Caso Δ > 0'
+  },
+  {
+    id:4, cat:'Discriminante zero',
+    text:'Se Δ = 0 e a > 0, la soluzione di ax² + bx + c < 0 è:',
+    options:[
+      'Tutto ℝ',
+      'ℝ ∖ {x₀}',
+      'Solo x = x₀',
+      '∅ (insieme vuoto)',
+    ],
+    correct:3,
+    explain:'Con \\(\\Delta = 0\\) e \\(a>0\\), la parabola tocca l\'asse x in un solo punto \\(x_0\\) ed è sempre non negativa. Non è mai strettamente negativa: \\(S = \\emptyset\\).',
+    topic:'Caso Δ = 0'
+  },
+  {
+    id:5, cat:'Discriminante negativo',
+    text:'La disequazione 3x² + 2x + 5 > 0 ha come soluzione:',
+    options:[
+      'Un certo intervallo (da calcolare)',
+      '∅',
+      'Tutto ℝ',
+      'Solo x = 0',
+    ],
+    correct:2,
+    explain:'\\(\\Delta = 4 - 60 = -56 < 0\\). Con \\(a=3>0\\) e \\(\\Delta < 0\\), la parabola è sempre sopra l\'asse x: la disequazione \\(>0\\) è soddisfatta \\(\\forall x \\in \\mathbb{R}\\).',
+    topic:'Caso Δ < 0'
+  },
+  {
+    id:6, cat:'Segno di a',
+    text:'Se divido -2x² + 8x - 6 > 0 per -2, ottengo:',
+    options:[
+      'x² - 4x + 3 > 0 (verso uguale)',
+      'x² - 4x + 3 < 0 (verso invertito)',
+      '-x² + 4x - 3 > 0',
+      'x² + 4x - 3 < 0',
+    ],
+    correct:1,
+    explain:'Dividendo per \\(-2\\) (numero NEGATIVO) il verso della disequazione si INVERTE: \\(> 0\\) diventa \\(< 0\\). Quindi si ottiene \\(x^2 - 4x + 3 < 0\\).',
+    topic:'Forma normale'
+  },
+  {
+    id:7, cat:'Calcolo',
+    text:'Le radici di x² - 7x + 10 = 0 sono:',
+    options:[
+      'x₁ = 2, x₂ = 5',
+      'x₁ = -2, x₂ = -5',
+      'x₁ = 1, x₂ = 10',
+      'Δ < 0, nessuna radice reale',
+    ],
+    correct:0,
+    explain:'\\(\\Delta = 49 - 40 = 9 > 0\\). Radici: \\(x_{1,2} = \\dfrac{7 \\pm 3}{2}\\), quindi \\(x_1 = 2\\) e \\(x_2 = 5\\).',
+    topic:'Formula risolutiva'
+  },
+  {
+    id:8, cat:'Sistemi',
+    text:'La soluzione del sistema { x² - 4 > 0 ; x < 3 } è:',
+    options:[
+      '(-2, 3)',
+      '(-∞, -2) ∪ (2, 3)',
+      '(-∞, -2)',
+      '(2, 3)',
+    ],
+    correct:1,
+    explain:'Dis. 1: \\(x^2-4>0 \\Rightarrow x<-2\\) oppure \\(x>2\\). Dis. 2: \\(x<3\\). Intersezione: \\((-\\infty,-2)\\cup(2,3)\\).',
+    topic:'Sistemi'
+  },
+  {
+    id:9, cat:'Fratte',
+    text:'Per risolvere (x+1)/(x-3) ≥ 0, quale valore è sempre escluso dalla soluzione?',
+    options:[
+      'x = -1 (radice del numeratore)',
+      'x = 3 (radice del denominatore)',
+      'Entrambi i valori sono sempre esclusi',
+      'Nessun valore è escluso',
+    ],
+    correct:1,
+    explain:'Nelle disequazioni fratte, le radici del DENOMINATORE sono sempre escluse (renderebbero la frazione indefinita). La radice \\(x = -1\\) del numeratore invece è inclusa (con \\(\\geq\\)) perché rende la frazione uguale a 0.',
+    topic:'Disequazioni fratte'
+  },
+  {
+    id:10, cat:'Applicazione reale',
+    text:'Un\'azienda ha profitto P(x) = -x² + 6x - 5. Per quante unità (interi) il profitto è positivo?',
+    options:[
+      '1 unità (solo x = 3)',
+      '3 unità (x = 2, 3, 4)',
+      '5 unità (x = 1, 2, 3, 4, 5)',
+      'Infinite unità',
+    ],
+    correct:2,
+    explain:'\\(-x^2+6x-5>0 \\Rightarrow x^2-6x+5<0 \\Rightarrow (x-1)(x-5)<0 \\Rightarrow 1<x<5\\). I valori interi sono \\(x\\in\\{2,3,4\\}\\)... ma bisogna verificare gli estremi: per \\(x=1\\) e \\(x=5\\) il profitto è zero. Quindi sono 3 valori con profitto strettamente positivo: 2, 3, 4.',
+    topic:'Problemi reali'
+  },
+];
+
+/* Shuffle to make quiz more interesting */
+function shuffle(arr) { return [...arr].sort(()=>Math.random()-.5); }
+
+let currentQ = 0;
+let score = 0;
+let answers = []; // {qIdx, selectedIdx, correct}
+let shuffledQuestions = [];
+
+function startQuiz() {
+  document.getElementById('intro-card').style.display = 'none';
+  document.getElementById('quiz-progress').style.display = 'flex';
+  shuffledQuestions = shuffle(QUESTIONS);
+  currentQ = 0; score = 0; answers = [];
+  renderQuestion();
+}
+
+function renderQuestion() {
+  const area = document.getElementById('quiz-area');
+  area.innerHTML = '';
+  if (currentQ >= shuffledQuestions.length) { showResult(); return; }
+
+  const q = shuffledQuestions[currentQ];
+  updateProgress();
+
+  const card = document.createElement('div');
+  card.className = 'question-card active';
+  card.id = 'qcard';
+
+  // Shuffle options but keep track of correct one
+  const optIdxs = [0,1,2,3];
+  const shuffledOpts = shuffle(optIdxs.map((i,_)=>({text:q.options[i], orig:i})));
+  const correctShuffledIdx = shuffledOpts.findIndex(o=>o.orig===q.correct);
+
+  card.innerHTML = `
+    <div class="q-header">
+      <div class="q-num">${currentQ+1}</div>
+      <div>
+        <div class="q-cat">${q.cat}</div>
+        <div class="q-text">${q.text}</div>
+      </div>
+    </div>
+    <div class="q-body">
+      <div class="options" id="opts">
+        ${shuffledOpts.map((opt,i)=>`
+          <div class="option-item" id="opt-${i}">
+            <input type="radio" name="q${currentQ}" id="r${i}" value="${i}">
+            <label class="option-label" for="r${i}">
+              <span class="opt-letter">${'ABCD'[i]}</span>
+              <span>${opt.text.replace(/([\\(\\)])/g, '$1')}</span>
+            </label>
+          </div>
+        `).join('')}
+      </div>
+      <div class="feedback-box" id="feedback"></div>
+      <div class="btn-row">
+        <button class="btn btn-check" id="btn-check" onclick="checkAnswer(${correctShuffledIdx}, '${escStr(q.explain)}', ${q.id})">✔ Verifica</button>
+        <button class="btn btn-next" id="btn-next" onclick="nextQuestion()">Prossima domanda →</button>
+        <button class="btn btn-skip" onclick="skipQuestion()">Salta →</button>
+      </div>
+    </div>`;
+
+  area.appendChild(card);
+  if (window.MathJax) MathJax.typesetPromise([card]);
+}
+
+function escStr(s) { return s.replace(/'/g,"\\'").replace(/\n/g,' '); }
+
+function checkAnswer(correctIdx, explain, qId) {
+  const selected = document.querySelector(`input[name="q${currentQ}"]:checked`);
+  if (!selected) { alert('Seleziona una risposta!'); return; }
+  const selIdx = parseInt(selected.value);
+  const isCorrect = selIdx === correctIdx;
+
+  if (isCorrect) score++;
+  answers.push({ qId, selIdx, correctIdx, correct:isCorrect, explain, text: shuffledQuestions[currentQ].text, topic: shuffledQuestions[currentQ].topic });
+
+  // Highlight options
+  for (let i=0;i<4;i++) {
+    const lbl = document.querySelector(`label[for="r${i}"]`);
+    if (i === correctIdx) lbl.classList.add('correct');
+    else if (i === selIdx && !isCorrect) lbl.classList.add('wrong');
+  }
+
+  // Feedback
+  const fb = document.getElementById('feedback');
+  fb.className = 'feedback-box ' + (isCorrect ? 'correct' : 'wrong');
+  fb.innerHTML = (isCorrect ? '✅ <strong>Corretto!</strong> ' : '❌ <strong>Non corretto.</strong> ') + explain;
+
+  // Disable
+  document.getElementById('btn-check').disabled = true;
+  document.querySelectorAll(`input[name="q${currentQ}"]`).forEach(r=>r.disabled=true);
+  const btnNext = document.getElementById('btn-next');
+  btnNext.style.display='inline-block';
+  document.querySelector('.btn-skip').style.display='none';
+
+  updateProgress();
+  if (window.MathJax) MathJax.typesetPromise([fb]);
+}
+
+function nextQuestion() { currentQ++; renderQuestion(); }
+
+function skipQuestion() {
+  answers.push({ qId: shuffledQuestions[currentQ].id, selIdx:-1, correctIdx:0, correct:false, explain:'(saltata)', text: shuffledQuestions[currentQ].text, topic: shuffledQuestions[currentQ].topic });
+  currentQ++; renderQuestion();
+}
+
+function updateProgress() {
+  const total = shuffledQuestions.length;
+  const pct = Math.round((currentQ / total)*100);
+  document.getElementById('prog-fill').style.width = pct+'%';
+  document.getElementById('prog-label').textContent = `Domanda ${Math.min(currentQ+1, total)}/${total}`;
+  document.getElementById('score-label').textContent = `Punteggio: ${score}/${currentQ}`;
+}
+
+function showResult() {
+  document.getElementById('quiz-area').innerHTML = '';
+  document.getElementById('quiz-progress').style.display = 'none';
+
+  const total = shuffledQuestions.length;
+  const pct = Math.round(score/total*100);
+  const res = document.getElementById('result-page');
+  res.classList.add('show');
+
+  document.getElementById('score-pct').textContent = pct+'%';
+  const circle = document.getElementById('score-circle');
+  let grade, title, msg, color;
+  if (pct>=90){ grade='Eccellente'; title='🎉 Ottimo lavoro!'; msg='Hai dimostrato una piena padronanza dell\'argomento. Continua così!'; color='#1b5e20'; }
+  else if(pct>=70){ grade='Buono'; title='👍 Bene!'; msg='Hai una buona comprensione. Rivedi i punti evidenziati per perfezionare.'; color='#1565c0'; }
+  else if(pct>=50){ grade='Sufficiente'; title='📚 Quasi!'; msg='Hai le basi. Ripassa la teoria nelle sezioni EXPLAIN ed EXPLORE.'; color='#e65100'; }
+  else{ grade='Da rivedere'; title='🔄 Ripassiamo insieme'; msg='Non preoccuparti! Torna alle fasi EXPLORE ed EXPLAIN e riprova.'; color='#b71c1c'; }
+
+  circle.style.background = color;
+  document.getElementById('score-grade').textContent = grade;
+  document.getElementById('result-title').textContent = title;
+  document.getElementById('result-msg').textContent = msg;
+  document.getElementById('rb-correct').textContent = score;
+  document.getElementById('rb-wrong').textContent = total-score;
+  document.getElementById('rb-pct').textContent = pct+'%';
+
+  // Topic analysis
+  const topics = {};
+  answers.forEach(a=>{
+    if(!topics[a.topic]) topics[a.topic]={total:0,correct:0};
+    topics[a.topic].total++;
+    if(a.correct) topics[a.topic].correct++;
+  });
+  const ta = document.getElementById('topic-analysis');
+  ta.innerHTML = Object.entries(topics).map(([topic,{total,correct}])=>{
+    const p=Math.round(correct/total*100);
+    const col=p>=70?'#43a047':p>=40?'#ffa726':'#e53935';
+    return `<div class="topic-bar">
+      <div class="topic-name">${topic}</div>
+      <div class="topic-track"><div class="topic-fill" style="width:${p}%;background:${col}"></div></div>
+      <div style="font-size:.82rem;color:#555;min-width:36px;text-align:right">${correct}/${total}</div>
+    </div>`;
+  }).join('');
+
+  // Review
+  const rev = document.getElementById('review-area');
+  rev.innerHTML = answers.map((a,i)=>{
+    const q = shuffledQuestions.find(q=>q.id===a.qId) || shuffledQuestions[i];
+    return `<div class="review-item ${a.correct?'correct-r':'wrong-r'}">
+      <span class="review-badge ${a.correct?'ok':'err'}">${a.correct?'✓ Corretto':'✗ Errato'}</span>
+      <strong style="display:block;margin-bottom:6px;font-size:.9rem">${q.text}</strong>
+      ${a.selIdx===-1 ? '<em style="color:#607d8b;font-size:.85rem">Saltata</em>' : ''}
+      ${!a.correct && a.explain ? `<div class="hint-box">💡 ${a.explain}</div>` : ''}
+    </div>`;
+  }).join('');
+
+  if(window.MathJax) MathJax.typesetPromise([rev, ta]);
+}
+
+function restartQuiz() {
+  document.getElementById('result-page').classList.remove('show');
+  document.getElementById('intro-card').style.display='block';
+  currentQ=0; score=0; answers=[];
+}
+
+window.addEventListener('load',()=>{ if(window.MathJax) MathJax.typesetPromise(); });
+</script>
+</body>
+</html>

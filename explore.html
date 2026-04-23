@@ -1,0 +1,682 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EXPLORE — Disequazioni 2° Grado</title>
+<script>
+window.MathJax = {
+  tex: { inlineMath: [['\\(','\\)'],['$','$']], displayMath: [['\\[','\\]']] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<style>
+  :root { --accent:#6a1b9a; --accent2:#9c27b0; --bg:#faf5ff; --card:#fff; --text:#212121; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  body { font-family:'Segoe UI',Arial,sans-serif; font-size:1rem; line-height:1.6; background:var(--bg); color:var(--text); }
+  .dsa-active * { font-family:Arial,sans-serif!important; font-size:1.1rem!important; line-height:1.9!important; }
+  .dsa-active .hl { background:#ffe082!important; font-weight:700!important; }
+
+  nav { background:var(--accent); color:#fff; padding:0 20px; display:flex; align-items:center; justify-content:space-between; height:54px; position:sticky; top:0; z-index:100; box-shadow:0 2px 8px rgba(0,0,0,.2); }
+  .nav-left { display:flex; align-items:center; gap:14px; }
+  .nav-home { color:#fff; text-decoration:none; font-size:.85rem; opacity:.85; }
+  .nav-title { font-weight:700; font-size:1rem; }
+  .nav-phase { background:rgba(255,255,255,.2); border-radius:6px; padding:2px 10px; font-size:.82rem; }
+  .dsa-btn { background:rgba(255,255,255,.18); border:1.5px solid rgba(255,255,255,.5); color:#fff; border-radius:8px; padding:5px 12px; font-size:.8rem; cursor:pointer; font-weight:600; }
+  .nav-links { display:flex; gap:8px; align-items:center; }
+  .nav-next { background:rgba(255,255,255,.25); color:#fff; text-decoration:none; border-radius:7px; padding:6px 14px; font-size:.83rem; font-weight:700; }
+  .nav-prev { background:rgba(255,255,255,.15); color:#fff; text-decoration:none; border-radius:7px; padding:6px 14px; font-size:.83rem; }
+
+  .hero { background:linear-gradient(135deg,#6a1b9a,#9c27b0,#e040fb); color:#fff; padding:44px 24px 36px; text-align:center; }
+  .hero-badge { display:inline-block; background:rgba(255,255,255,.2); border:1px solid rgba(255,255,255,.4); border-radius:20px; padding:4px 16px; font-size:.78rem; font-weight:700; letter-spacing:.1em; text-transform:uppercase; margin-bottom:14px; }
+  .hero h1 { font-size:clamp(1.6rem,4vw,2.6rem); font-weight:800; margin-bottom:10px; }
+  .hero-sub { font-size:1rem; opacity:.9; max-width:500px; margin:0 auto; }
+
+  main { max-width:900px; margin:0 auto; padding:32px 20px 60px; }
+
+  .card { background:var(--card); border-radius:14px; padding:24px 28px; margin-bottom:24px; box-shadow:0 2px 10px rgba(0,0,0,.08); }
+  .card-title { font-size:1.1rem; font-weight:700; color:var(--accent); margin-bottom:14px; }
+
+  .q-box { background:#f3e5f5; border-left:4px solid var(--accent); border-radius:0 10px 10px 0; padding:14px 18px; margin:12px 0; font-size:.92rem; color:#4a148c; }
+  .q-box strong { display:block; margin-bottom:5px; color:var(--accent); }
+  .hl { background:#e1bee7; padding:1px 4px; border-radius:3px; }
+
+  .answer-area { width:100%; border:2px solid #ce93d8; border-radius:8px; padding:10px 14px; font-size:.92rem; font-family:inherit; resize:vertical; min-height:65px; background:#fce4ec; color:#333; margin-top:8px; }
+  .answer-area:focus { border-color:var(--accent); outline:none; background:#fff; }
+
+  /* SIMULATOR SECTION */
+  .sim-layout { display:grid; grid-template-columns:260px 1fr; gap:20px; align-items:start; }
+  @media(max-width:700px) { .sim-layout { grid-template-columns:1fr; } }
+
+  .controls-panel { background:#f9f5ff; border:1.5px solid #d1b3e8; border-radius:12px; padding:18px 16px; }
+  .ctrl-group { margin-bottom:16px; }
+  .ctrl-group:last-child { margin-bottom:0; }
+  .ctrl-label { font-size:.83rem; font-weight:700; color:#555; margin-bottom:4px; display:flex; justify-content:space-between; }
+  .ctrl-val { color:var(--accent); font-size:1rem; }
+  input[type=range] { width:100%; accent-color:var(--accent); margin-top:2px; }
+
+  .disequality-select { display:flex; flex-direction:column; gap:6px; margin-top:8px; }
+  .diseq-opt { display:flex; align-items:center; gap:8px; font-size:.88rem; cursor:pointer; padding:5px 8px; border-radius:7px; transition:background .15s; }
+  .diseq-opt:hover { background:#e8d5f5; }
+  .diseq-opt input[type=radio] { accent-color:var(--accent); width:15px; height:15px; }
+  .diseq-opt.selected { background:#e1bee7; font-weight:700; }
+
+  .canvas-wrap { position:relative; }
+  canvas { width:100%; border-radius:10px; background:#fafafa; border:1.5px solid #e1bee7; display:block; }
+
+  .result-panel { margin-top:14px; background:#f3e5f5; border-radius:10px; padding:14px 18px; font-size:.9rem; min-height:70px; }
+  .result-panel .case-badge { display:inline-block; border-radius:8px; padding:2px 10px; font-weight:700; font-size:.8rem; margin-bottom:6px; }
+  .case-pos { background:#e8f5e9; color:#1b5e20; }
+  .case-zero { background:#fff8e1; color:#e65100; }
+  .case-neg { background:#ffebee; color:#b71c1c; }
+
+  /* DISCOVERY STEPS */
+  .discovery-step { display:flex; gap:14px; margin-bottom:16px; align-items:flex-start; }
+  .disc-num { background:var(--accent); color:#fff; border-radius:50%; width:32px; height:32px; display:flex; align-items:center; justify-content:center; font-weight:700; font-size:.9rem; flex-shrink:0; }
+  .disc-body { flex:1; }
+  .disc-body strong { color:var(--accent); }
+
+  /* PATTERN TABLE */
+  .pattern-table { width:100%; border-collapse:collapse; font-size:.88rem; margin-top:10px; }
+  .pattern-table th { background:var(--accent); color:#fff; padding:8px 10px; text-align:left; }
+  .pattern-table td { padding:8px 10px; border-bottom:1px solid #e0e0e0; }
+  .pattern-table tr:nth-child(even) { background:#f9f5ff; }
+  .pattern-table input { border:1.5px solid #d1b3e8; border-radius:6px; padding:4px 8px; font-size:.85rem; width:100%; background:#fff; }
+  .pattern-table input.correct { background:#e8f5e9; border-color:#43a047; }
+  .pattern-table input.wrong { background:#ffebee; border-color:#e53935; }
+
+  .check-btn { background:var(--accent); color:#fff; border:none; border-radius:8px; padding:8px 18px; font-size:.88rem; font-weight:700; cursor:pointer; margin-top:12px; }
+  .check-btn:hover { opacity:.85; }
+
+  .reveal-btn { background:var(--accent); color:#fff; border:none; border-radius:8px; padding:7px 16px; font-size:.86rem; font-weight:700; cursor:pointer; margin-top:8px; }
+  .reveal-content { display:none; margin-top:10px; background:#e8f5e9; border-radius:8px; padding:12px 16px; font-size:.88rem; color:#1b5e20; border-left:4px solid #43a047; }
+  .reveal-content.open { display:block; }
+
+  .math-box { background:#fff8e1; border:1.5px solid #ffd54f; border-radius:8px; padding:12px 18px; text-align:center; margin:10px 0; }
+
+  .phase-bar { display:flex; gap:6px; margin-bottom:28px; justify-content:center; }
+  .phase-dot { width:36px; height:8px; border-radius:4px; background:#ddd; }
+  .phase-dot.done { background:#ce93d8; }
+  .phase-dot.active { background:var(--accent); }
+
+  footer { text-align:center; padding:22px; font-size:.8rem; color:#90a4ae; border-top:1px solid #e0e0e0; }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-left">
+    <a href="index.html" class="nav-home">← Indice</a>
+    <span class="nav-title">Disequazioni 2° Grado</span>
+    <span class="nav-phase">② EXPLORE</span>
+  </div>
+  <div class="nav-links">
+    <button class="dsa-btn" onclick="toggleDSA()">♿ DSA</button>
+    <a href="engage.html" class="nav-prev">← Engage</a>
+    <a href="explain.html" class="nav-next">Explain →</a>
+  </div>
+</nav>
+
+<header class="hero">
+  <div class="hero-badge">Fase 2 di 5 · EXPLORE · Scoperta Guidata</div>
+  <h1>🔬 Esplora la Parabola</h1>
+  <p class="hero-sub">Muovi i cursori, osserva, fai congetture. La risposta è già nel grafico!</p>
+</header>
+
+<main>
+
+  <div class="phase-bar">
+    <div class="phase-dot done"></div>
+    <div class="phase-dot active"></div>
+    <div class="phase-dot"></div>
+    <div class="phase-dot"></div>
+    <div class="phase-dot"></div>
+  </div>
+
+  <!-- ISTRUZIONI -->
+  <div class="card">
+    <div class="card-title">🎯 Come usare questa pagina</div>
+    <p style="margin-bottom:10px">Hai <strong>3 strumenti</strong> di esplorazione. Per ciascuno:</p>
+    <ol style="margin-left:20px;font-size:.92rem;color:#444">
+      <li style="margin-bottom:6px">Muovi i cursori e <strong>osserva cosa cambia</strong></li>
+      <li style="margin-bottom:6px">Formula una <strong>congettura</strong> (scrivi la tua idea)</li>
+      <li style="margin-bottom:6px">Verifica la congettura con altri valori</li>
+    </ol>
+    <div class="q-box">
+      <strong>Principio dell'esplorazione:</strong>
+      Non esiste risposta sbagliata in questa fase. L'obiettivo è <span class="hl">notare pattern</span>
+      e formulare ipotesi. La teoria verrà dopo!
+    </div>
+  </div>
+
+  <!-- ══ SIMULATORE 1: PARABOLA E DISCRIMINANTE ══ -->
+  <div class="card">
+    <div class="card-title">🔭 Laboratorio 1 — La Parabola e il Discriminante</div>
+    <p style="color:#555;font-size:.9rem;margin-bottom:16px">
+      Modifica i coefficienti \(a\), \(b\), \(c\) e scegli il verso della disequazione.
+      Osserva come cambia il grafico e la zona colorata (la soluzione!).
+    </p>
+
+    <div class="sim-layout">
+      <!-- CONTROLS -->
+      <div class="controls-panel">
+        <div class="ctrl-group">
+          <div class="ctrl-label">Coefficiente <em>a</em>: <span class="ctrl-val" id="val-a">1</span></div>
+          <input type="range" id="sl-a" min="-3" max="3" value="1" step="0.5" oninput="updateSim1()">
+          <div style="font-size:.76rem;color:#888;margin-top:2px">Forma della parabola</div>
+        </div>
+        <div class="ctrl-group">
+          <div class="ctrl-label">Coefficiente <em>b</em>: <span class="ctrl-val" id="val-b">-5</span></div>
+          <input type="range" id="sl-b" min="-8" max="8" value="-5" step="1" oninput="updateSim1()">
+        </div>
+        <div class="ctrl-group">
+          <div class="ctrl-label">Coefficiente <em>c</em>: <span class="ctrl-val" id="val-c">4</span></div>
+          <input type="range" id="sl-c" min="-9" max="9" value="4" step="1" oninput="updateSim1()">
+        </div>
+        <div class="ctrl-group">
+          <div style="font-size:.83rem;font-weight:700;color:#555;margin-bottom:6px">Disequazione:</div>
+          <div class="disequality-select">
+            <label class="diseq-opt">
+              <input type="radio" name="diseq" value="gt" checked onchange="updateSim1()">
+              <span>\(ax^2+bx+c &gt; 0\)</span>
+            </label>
+            <label class="diseq-opt">
+              <input type="radio" name="diseq" value="lt" onchange="updateSim1()">
+              <span>\(ax^2+bx+c &lt; 0\)</span>
+            </label>
+            <label class="diseq-opt">
+              <input type="radio" name="diseq" value="ge" onchange="updateSim1()">
+              <span>\(ax^2+bx+c \geq 0\)</span>
+            </label>
+            <label class="diseq-opt">
+              <input type="radio" name="diseq" value="le" onchange="updateSim1()">
+              <span>\(ax^2+bx+c \leq 0\)</span>
+            </label>
+          </div>
+        </div>
+      </div>
+      <!-- CANVAS -->
+      <div class="canvas-wrap">
+        <canvas id="cv1" width="520" height="300"></canvas>
+        <div class="result-panel" id="res1">
+          <em>Modifica i cursori per vedere il risultato...</em>
+        </div>
+      </div>
+    </div>
+
+    <!-- DOMANDE ESPLORAZIONE -->
+    <div style="margin-top:20px">
+      <div class="discovery-step">
+        <div class="disc-num">A</div>
+        <div class="disc-body">
+          <strong>Metti \(a = 1, b = -5, c = 4\) e scegli \(&gt; 0\).</strong>
+          La soluzione è colorata in verde. Dove si trova rispetto alle radici?
+          <textarea class="answer-area" placeholder="La zona verde (soluzione) è... rispetto ai punti x₁ e x₂..."></textarea>
+        </div>
+      </div>
+      <div class="discovery-step">
+        <div class="disc-num">B</div>
+        <div class="disc-body">
+          <strong>Ora cambia solo \(a\) da positivo a negativo (es. \(a = -1\)).</strong>
+          Cosa succede alla zona colorata? E alla forma della parabola?
+          <textarea class="answer-area" placeholder="Quando a diventa negativo, la parabola... e la soluzione..."></textarea>
+        </div>
+      </div>
+      <div class="discovery-step">
+        <div class="disc-num">C</div>
+        <div class="disc-body">
+          <strong>Trova una combinazione con \(\Delta = 0\) (radice doppia).</strong>
+          Suggerimento: prova \(a=1, b=-4, c=4\). Cosa noti?
+          <textarea class="answer-area" placeholder="Con Δ = 0, la parabola... e la soluzione è..."></textarea>
+        </div>
+      </div>
+      <div class="discovery-step">
+        <div class="disc-num">D</div>
+        <div class="disc-body">
+          <strong>Trova una combinazione con \(\Delta &lt; 0\) (nessuna radice reale).</strong>
+          Suggerimento: prova \(a=1, b=0, c=5\). La soluzione di \(> 0\) è...?
+          <textarea class="answer-area" placeholder="Con Δ < 0 e a > 0, la soluzione di > 0 è..."></textarea>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ SIMULATORE 2: TABELLA DEI SEGNI ══ -->
+  <div class="card">
+    <div class="card-title">📊 Laboratorio 2 — Costruisci la Tabella dei Segni</div>
+    <p style="color:#555;font-size:.9rem;margin-bottom:16px">
+      Prendi la disequazione \(x^2 - 5x + 6 > 0\). Le radici sono \(x_1 = 2\) e \(x_2 = 3\).
+      Esplora il segno del polinomio <strong>provando dei valori</strong> nell'area interattiva qui sotto.
+    </p>
+
+    <div style="background:#f9f5ff;border-radius:12px;padding:18px;margin-bottom:16px">
+      <p style="font-weight:700;margin-bottom:10px;color:var(--accent)">
+        🧪 Prova dei valori — calcola \(f(x) = x^2 - 5x + 6\)
+      </p>
+      <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap">
+        <div style="display:flex;align-items:center;gap:8px">
+          <label style="font-size:.9rem">Inserisci \(x = \)</label>
+          <input type="number" id="test-x" value="0" step="0.5"
+                 style="width:70px;padding:6px 8px;border:2px solid #d1b3e8;border-radius:7px;font-size:.9rem"
+                 oninput="testVal()">
+        </div>
+        <button onclick="testVal()" style="background:var(--accent);color:#fff;border:none;border-radius:7px;padding:7px 16px;font-weight:700;cursor:pointer;font-size:.88rem">Calcola</button>
+      </div>
+      <div id="test-result" style="margin-top:10px;font-size:.93rem;min-height:30px"></div>
+    </div>
+
+    <p style="font-size:.9rem;color:#555;margin-bottom:10px">
+      Compila la tabella in base alle tue osservazioni (scrivi + o −):
+    </p>
+    <table class="pattern-table">
+      <thead>
+        <tr>
+          <th>Intervallo</th>
+          <th>Valore di prova</th>
+          <th>Segno di \(f(x)\)</th>
+          <th>Soluzione di \(f(x)&gt;0\)?</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>\(x &lt; 2\)</td>
+          <td>\(x = 0\)</td>
+          <td><input type="text" class="sign-input" id="s1" placeholder="+" maxlength="1"></td>
+          <td><input type="text" class="sign-input" id="sol1" placeholder="Sì/No" maxlength="3"></td>
+        </tr>
+        <tr>
+          <td>\(x = 2\)</td>
+          <td>\(x = 2\)</td>
+          <td><input type="text" class="sign-input" id="s2" placeholder="0" maxlength="1"></td>
+          <td><input type="text" class="sign-input" id="sol2" placeholder="Sì/No" maxlength="3"></td>
+        </tr>
+        <tr>
+          <td>\(2 &lt; x &lt; 3\)</td>
+          <td>\(x = 2.5\)</td>
+          <td><input type="text" class="sign-input" id="s3" placeholder="−" maxlength="1"></td>
+          <td><input type="text" class="sign-input" id="sol3" placeholder="Sì/No" maxlength="3"></td>
+        </tr>
+        <tr>
+          <td>\(x = 3\)</td>
+          <td>\(x = 3\)</td>
+          <td><input type="text" class="sign-input" id="s4" placeholder="0" maxlength="1"></td>
+          <td><input type="text" class="sign-input" id="sol4" placeholder="Sì/No" maxlength="3"></td>
+        </tr>
+        <tr>
+          <td>\(x &gt; 3\)</td>
+          <td>\(x = 5\)</td>
+          <td><input type="text" class="sign-input" id="s5" placeholder="+" maxlength="1"></td>
+          <td><input type="text" class="sign-input" id="sol5" placeholder="Sì/No" maxlength="3"></td>
+        </tr>
+      </tbody>
+    </table>
+    <button class="check-btn" onclick="checkTable()">✔ Verifica la tabella</button>
+    <div id="table-feedback" style="margin-top:10px;font-size:.9rem;display:none"></div>
+  </div>
+
+  <!-- ══ LABORATORIO 3: I TRE CASI ══ -->
+  <div class="card">
+    <div class="card-title">🔍 Laboratorio 3 — I Tre Casi del Discriminante</div>
+    <p style="font-size:.9rem;color:#555;margin-bottom:16px">
+      Esplora i tre casi e completa la tabella con le tue congetture.
+    </p>
+
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px;margin-bottom:20px">
+      <div style="background:#e8f5e9;border-radius:10px;padding:16px;border:2px solid #81c784">
+        <p style="font-weight:700;color:#1b5e20;margin-bottom:8px">🟢 Caso: \(\Delta > 0\)</p>
+        <canvas id="cv-caso1" width="220" height="130"></canvas>
+        <p style="font-size:.82rem;color:#444;margin-top:8px">
+          Prova: \(x^2 - 5x + 6 > 0\) &nbsp;(radici: 2, 3)
+        </p>
+      </div>
+      <div style="background:#fff8e1;border-radius:10px;padding:16px;border:2px solid #ffd54f">
+        <p style="font-weight:700;color:#e65100;margin-bottom:8px">🟡 Caso: \(\Delta = 0\)</p>
+        <canvas id="cv-caso2" width="220" height="130"></canvas>
+        <p style="font-size:.82rem;color:#444;margin-top:8px">
+          Prova: \(x^2 - 4x + 4 > 0\) &nbsp;(radice doppia: 2)
+        </p>
+      </div>
+      <div style="background:#ffebee;border-radius:10px;padding:16px;border:2px solid #ef9a9a">
+        <p style="font-weight:700;color:#b71c1c;margin-bottom:8px">🔴 Caso: \(\Delta < 0\)</p>
+        <canvas id="cv-caso3" width="220" height="130"></canvas>
+        <p style="font-size:.82rem;color:#444;margin-top:8px">
+          Prova: \(x^2 + x + 3 > 0\) &nbsp;(nessuna radice)
+        </p>
+      </div>
+    </div>
+
+    <div class="q-box">
+      <strong>🧠 Formula la tua congettura generale:</strong>
+      Completa le frasi con le tue parole:
+    </div>
+    <textarea class="answer-area" rows="5"
+      placeholder="Quando Δ > 0 e a > 0, la soluzione di ax²+bx+c > 0 è...
+Quando Δ = 0 e a > 0, la soluzione di ax²+bx+c > 0 è...
+Quando Δ < 0 e a > 0, la soluzione di ax²+bx+c > 0 è...
+Il segno di 'a' influisce perché..."></textarea>
+
+    <button class="reveal-btn" onclick="toggleReveal('rv-conj')">Confronta con la teoria →</button>
+    <div class="reveal-content" id="rv-conj">
+      <strong>🎯 Ottimo ragionamento! Ecco la sintesi:</strong>
+      <ul style="margin-top:8px;margin-left:16px;font-size:.9rem">
+        <li><strong>\(\Delta > 0\)</strong>: due radici \(x_1 &lt; x_2\). Per \(a>0\): \(f>0\) fuori dall'intervallo (esterno), \(f&lt;0\) dentro (interno).</li>
+        <li style="margin-top:5px"><strong>\(\Delta = 0\)</strong>: radice doppia \(x_0\). Per \(a>0\): \(f\geq 0\) sempre, \(f>0\) per \(x \neq x_0\).</li>
+        <li style="margin-top:5px"><strong>\(\Delta &lt; 0\)</strong>: nessuna radice. Per \(a>0\): \(f>0\) sempre (\(\forall x \in \mathbb{R}\)); per \(a&lt;0\): \(f&lt;0\) sempre.</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- RIEPILOGO CONGETTURE -->
+  <div class="card" style="border-left:4px solid var(--accent)">
+    <div class="card-title">🧭 Cosa hai scoperto?</div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px">
+      <div style="background:#f3e5f5;border-radius:8px;padding:14px">
+        <p style="font-weight:700;color:var(--accent);margin-bottom:5px">Il segno di <em>a</em></p>
+        <p style="font-size:.88rem">Determina se la parabola è concava verso l'<strong>alto</strong> (\(a>0\)) o verso il <strong>basso</strong> (\(a&lt;0\)). Invertire <em>a</em> inverte le zone di soluzione.</p>
+      </div>
+      <div style="background:#e8f5e9;border-radius:8px;padding:14px">
+        <p style="font-weight:700;color:#1b5e20;margin-bottom:5px">Il discriminante \(\Delta\)</p>
+        <p style="font-size:.88rem">Determina quante volte la parabola incontra l'asse x, e quindi quante zone di soluzione esistono.</p>
+      </div>
+      <div style="background:#e3f2fd;border-radius:8px;padding:14px">
+        <p style="font-weight:700;color:#1565c0;margin-bottom:5px">La soluzione = intervallo</p>
+        <p style="font-size:.88rem">A differenza delle equazioni (pochi punti), la soluzione di una disequazione è un <strong>insieme di infiniti valori</strong>: un intervallo.</p>
+      </div>
+    </div>
+    <div style="margin-top:18px;text-align:center">
+      <a href="explain.html" style="display:inline-flex;align-items:center;gap:8px;background:var(--accent);color:#fff;text-decoration:none;border-radius:10px;padding:12px 28px;font-weight:700;font-size:1rem">
+        Avanti: EXPLAIN — Il Metodo Formale →
+      </a>
+    </div>
+  </div>
+
+</main>
+
+<footer>
+  Prof. Lascala Marco · EXPLORE — Fase 2/5 &nbsp;|&nbsp;
+  <a href="index.html" style="color:#90a4ae">← Torna all'indice</a>
+</footer>
+
+<script>
+/* ══ DSA ══ */
+function toggleDSA() { document.body.classList.toggle('dsa-active'); }
+function toggleReveal(id) { document.getElementById(id).classList.toggle('open'); }
+
+/* ══ SIMULATORE 1 ══ */
+function updateSim1() {
+  const a = parseFloat(document.getElementById('sl-a').value);
+  const b = parseFloat(document.getElementById('sl-b').value);
+  const c = parseFloat(document.getElementById('sl-c').value);
+  document.getElementById('val-a').textContent = a;
+  document.getElementById('val-b').textContent = b;
+  document.getElementById('val-c').textContent = c;
+  const op = document.querySelector('input[name=diseq]:checked').value;
+  drawSim1(a, b, c, op);
+}
+
+function drawSim1(a, b, c, op) {
+  const cv = document.getElementById('cv1');
+  const ctx = cv.getContext('2d');
+  const W = cv.width, H = cv.height;
+  const PAD = {l:50, r:20, t:20, b:40};
+  const gW = W-PAD.l-PAD.r, gH = H-PAD.t-PAD.b;
+  const XRANGE = 8;
+
+  const delta = b*b - 4*a*c;
+  let x1, x2;
+  if (a !== 0 && delta > 0) {
+    x1 = (-b - Math.sqrt(delta))/(2*a);
+    x2 = (-b + Math.sqrt(delta))/(2*a);
+    if (x1>x2) { let t=x1; x1=x2; x2=t; }
+  } else if (a !== 0 && Math.abs(delta) < 0.0001) {
+    x1 = x2 = -b/(2*a);
+  }
+
+  const xMid = a !== 0 ? -b/(2*a) : 0;
+  const yMin = a*xMid*xMid + b*xMid + c;
+  const yRange = Math.max(Math.abs(yMin)+3, 10);
+  const toX = x => PAD.l + (x - (xMid-XRANGE/2))/XRANGE * gW;
+  const toY = y => PAD.t + gH/2 - y/yRange * (gH/2 - 5);
+
+  ctx.clearRect(0,0,W,H);
+  ctx.fillStyle = '#fafafa'; ctx.fillRect(0,0,W,H);
+
+  // Solution shading
+  const isGT = op === 'gt' || op === 'ge';
+  const strict = op === 'gt' || op === 'lt';
+  if (a !== 0) {
+    if (delta > 0) {
+      if ((a>0 && isGT) || (a<0 && !isGT)) {
+        // External
+        ctx.fillStyle = 'rgba(200,230,201,0.55)';
+        ctx.fillRect(PAD.l, PAD.t, toX(x1)-PAD.l, gH);
+        ctx.fillRect(toX(x2), PAD.t, W-PAD.r-toX(x2), gH);
+        ctx.fillStyle = 'rgba(255,205,210,0.45)';
+        ctx.fillRect(toX(x1), PAD.t, toX(x2)-toX(x1), gH);
+      } else {
+        ctx.fillStyle = 'rgba(255,205,210,0.45)';
+        ctx.fillRect(PAD.l, PAD.t, toX(x1)-PAD.l, gH);
+        ctx.fillRect(toX(x2), PAD.t, W-PAD.r-toX(x2), gH);
+        ctx.fillStyle = 'rgba(200,230,201,0.55)';
+        ctx.fillRect(toX(x1), PAD.t, toX(x2)-toX(x1), gH);
+      }
+    } else if (Math.abs(delta) < 0.001) {
+      const allGreen = (a>0 && isGT) || (a<0 && !isGT);
+      ctx.fillStyle = allGreen ? 'rgba(200,230,201,0.55)' : 'rgba(255,205,210,0.45)';
+      ctx.fillRect(PAD.l, PAD.t, gW, gH);
+    } else { // delta < 0
+      const allGreen = (a>0 && isGT) || (a<0 && !isGT);
+      ctx.fillStyle = allGreen ? 'rgba(200,230,201,0.55)' : 'rgba(255,205,210,0.45)';
+      ctx.fillRect(PAD.l, PAD.t, gW, gH);
+    }
+  }
+
+  // Grid
+  ctx.strokeStyle = '#e0e0e0'; ctx.lineWidth = 1;
+  for (let yi = -Math.floor(yRange); yi <= Math.floor(yRange); yi += Math.ceil(yRange/4)) {
+    const y = toY(yi);
+    if (y >= PAD.t && y <= PAD.t+gH) {
+      ctx.beginPath(); ctx.moveTo(PAD.l, y); ctx.lineTo(W-PAD.r, y); ctx.stroke();
+      ctx.fillStyle = '#888'; ctx.font='10px Arial'; ctx.textAlign='right';
+      ctx.fillText(yi, PAD.l-3, y+3);
+    }
+  }
+
+  // Axes
+  const ay = toY(0);
+  ctx.strokeStyle = '#555'; ctx.lineWidth = 1.5;
+  ctx.beginPath(); ctx.moveTo(PAD.l, ay); ctx.lineTo(W-PAD.r, ay); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(PAD.l+gW/2, PAD.t); ctx.lineTo(PAD.l+gW/2, PAD.t+gH); ctx.stroke();
+
+  // Parabola
+  if (a !== 0) {
+    ctx.strokeStyle = '#6a1b9a'; ctx.lineWidth = 2.5;
+    ctx.beginPath(); let first = true;
+    for (let px = PAD.l; px <= W-PAD.r; px++) {
+      const x = xMid - XRANGE/2 + (px-PAD.l)/gW * XRANGE;
+      const y = toY(a*x*x + b*x + c);
+      if (y < -20 || y > H+20) { first=true; continue; }
+      if (first) { ctx.moveTo(px,y); first=false; }
+      else ctx.lineTo(px,y);
+    }
+    ctx.stroke();
+
+    // Roots
+    if (delta >= 0) {
+      [[x1,'x₁'], [x2,'x₂']].forEach(([rx, lbl], i) => {
+        if (rx === undefined) return;
+        const sx = toX(rx);
+        if (sx >= PAD.l && sx <= W-PAD.r) {
+          ctx.fillStyle = strict ? '#fff' : '#6a1b9a';
+          ctx.strokeStyle = '#6a1b9a'; ctx.lineWidth = 2;
+          ctx.beginPath(); ctx.arc(sx, ay, 5, 0, Math.PI*2);
+          ctx.fill(); ctx.stroke();
+          ctx.fillStyle = '#6a1b9a'; ctx.font='bold 10px Arial'; ctx.textAlign='center';
+          ctx.fillText(rx.toFixed(1), sx, ay-10);
+        }
+      });
+    }
+  }
+
+  // Label
+  ctx.fillStyle = '#555'; ctx.font='11px Arial'; ctx.textAlign='center';
+  ctx.fillText('x', W-PAD.r, ay+12);
+  ctx.fillText('f(x)', PAD.l+gW/2+12, PAD.t+12);
+
+  // Update result
+  updateResult1(a, b, c, op, delta, x1, x2);
+}
+
+function updateResult1(a, b, c, op, delta, x1, x2) {
+  const el = document.getElementById('res1');
+  const isGT = op === 'gt' || op === 'ge';
+  const sign = op === 'gt' ? '>' : op === 'lt' ? '<' : op === 'ge' ? '≥' : '≤';
+  const dStr = delta.toFixed(2);
+  let caseClass, caseLabel, sol;
+
+  if (Math.abs(delta) < 0.001) {
+    caseClass='case-zero'; caseLabel='Δ = 0 (radice doppia)';
+    const x0 = (-b/(2*a)).toFixed(2);
+    if ((a>0&&isGT)||(a<0&&!isGT)) sol = `x ∈ ℝ ∖ {${x0}}` + (op.includes('e')?` oppure ℝ intero (con ≥)` : '');
+    else sol = op.includes('e') ? `x = ${x0}` : 'S = ∅';
+  } else if (delta < 0) {
+    caseClass='case-neg'; caseLabel=`Δ = ${dStr} < 0 (no radici reali)`;
+    if ((a>0&&isGT)||(a<0&&!isGT)) sol = '∀ x ∈ ℝ (sempre vera)';
+    else sol = 'S = ∅ (mai vera)';
+  } else {
+    caseClass='case-pos'; caseLabel=`Δ = ${dStr} > 0 (due radici)`;
+    const r1 = (x1||0).toFixed(2), r2 = (x2||0).toFixed(2);
+    const lb = op.includes('e') ? '[' : '(', rb = op.includes('e') ? ']' : ')';
+    if ((a>0&&isGT)||(a<0&&!isGT)) sol = `x < ${r1}  oppure  x > ${r2}`;
+    else sol = `${r1} < x < ${r2}`;
+  }
+
+  const bStr = b<0?b:(b>0?'+'+b:'+0');
+  const cStr = c<0?c:(c>=0?'+'+c:'+0');
+  el.innerHTML = `
+    <span class="case-badge ${caseClass}">${caseLabel}</span><br>
+    <strong>Polinomio:</strong> f(x) = ${a}x² ${bStr}x ${cStr}<br>
+    <strong>Soluzione di f(x) ${sign} 0:</strong><br>
+    <code style="background:#fff;padding:3px 8px;border-radius:5px;display:inline-block;margin-top:4px;font-size:.95rem;color:#1b5e20;font-weight:700">${sol}</code>`;
+  if (window.MathJax) MathJax.typesetPromise([el]);
+}
+
+/* ══ TEST VALUE ══ */
+function testVal() {
+  const x = parseFloat(document.getElementById('test-x').value);
+  const f = x*x - 5*x + 6;
+  const el = document.getElementById('test-result');
+  const sign = f > 0 ? '> 0  (+)' : f < 0 ? '< 0  (−)' : '= 0';
+  const color = f > 0 ? '#1b5e20' : f < 0 ? '#b71c1c' : '#e65100';
+  el.innerHTML = `f(${x}) = ${x}² − 5·${x} + 6 = <strong style="color:${color}">${f.toFixed(3)} ${sign}</strong>
+    ${Math.abs(f) < 0.001 ? ' → punto critico (radice)!' : ''}`;
+}
+
+/* ══ CHECK TABLE ══ */
+function checkTable() {
+  const answers = [
+    { sid:'s1', correct:['+'], sold:'sol1', solCorrect:['sì','si','yes'] },
+    { sid:'s2', correct:['0'], sold:'sol2', solCorrect:['no'] },
+    { sid:'s3', correct:['-','−'], sold:'sol3', solCorrect:['no'] },
+    { sid:'s4', correct:['0'], sold:'sol4', solCorrect:['no'] },
+    { sid:'s5', correct:['+'], sold:'sol5', solCorrect:['sì','si','yes'] },
+  ];
+  let score = 0, total = answers.length * 2;
+  answers.forEach(a => {
+    const sEl = document.getElementById(a.sid);
+    const solEl = document.getElementById(a.sold);
+    const sVal = sEl.value.trim();
+    const solVal = solEl.value.trim().toLowerCase();
+    if (a.correct.includes(sVal)) { sEl.classList.add('correct'); sEl.classList.remove('wrong'); score++; }
+    else { sEl.classList.add('wrong'); sEl.classList.remove('correct'); }
+    if (a.solCorrect.some(c => solVal.includes(c))) { solEl.classList.add('correct'); solEl.classList.remove('wrong'); score++; }
+    else { solEl.classList.add('wrong'); solEl.classList.remove('correct'); }
+  });
+  const fb = document.getElementById('table-feedback');
+  fb.style.display = 'block';
+  if (score === total) {
+    fb.innerHTML = '<span style="color:#1b5e20;font-weight:700">🎉 Perfetto! Tabella completamente corretta!</span>';
+  } else {
+    fb.innerHTML = `<span style="color:#e65100">Hai ${score}/${total} corretti. Le celle rosse hanno bisogno di correzione. Riprova con valori di test!</span>`;
+  }
+}
+
+/* ══ MINI CANVASES ══ */
+function drawCaso(canvasId, tipo) {
+  const cv = document.getElementById(canvasId);
+  if (!cv) return;
+  const ctx = cv.getContext('2d');
+  const W = cv.width, H = cv.height;
+  const cx = W/2, cy = H/2 + 15;
+  const sx = 28, sy = 5;
+
+  ctx.clearRect(0,0,W,H);
+  ctx.fillStyle = tipo===1?'#e8f5e9':tipo===2?'#fff8e1':'#ffebee';
+  ctx.fillRect(0,0,W,H);
+
+  // Shade
+  if (tipo===1) {
+    ctx.fillStyle='rgba(200,230,201,0.6)';
+    ctx.fillRect(0,0,cx-1.5*sx,H);
+    ctx.fillRect(cx+1.5*sx,0,W-(cx+1.5*sx),H);
+    ctx.fillStyle='rgba(255,205,210,0.5)';
+    ctx.fillRect(cx-1.5*sx,0,3*sx,H);
+  } else if (tipo===2) {
+    ctx.fillStyle='rgba(200,230,201,0.55)'; ctx.fillRect(0,0,W,H);
+  } else {
+    ctx.fillStyle='rgba(200,230,201,0.55)'; ctx.fillRect(0,0,W,H);
+  }
+
+  // Axes
+  ctx.strokeStyle='#888'; ctx.lineWidth=1.2;
+  ctx.beginPath(); ctx.moveTo(8,cy); ctx.lineTo(W-8,cy); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(cx,8); ctx.lineTo(cx,H-8); ctx.stroke();
+
+  // Parabola
+  ctx.strokeStyle='#6a1b9a'; ctx.lineWidth=2.2;
+  ctx.beginPath(); let first=true;
+  for (let px=8;px<W-8;px++) {
+    const x=(px-cx)/sx;
+    let y;
+    if (tipo===1) y=x*x-2.25;
+    else if (tipo===2) y=x*x;
+    else y=x*x+1.5;
+    const py=cy-y*sy*3;
+    if(py<-10||py>H+10){first=true;continue;}
+    if(first){ctx.moveTo(px,py);first=false;}
+    else ctx.lineTo(px,py);
+  }
+  ctx.stroke();
+
+  // Roots
+  if (tipo===1) {
+    [cx-1.5*sx, cx+1.5*sx].forEach((rx,i)=>{
+      ctx.fillStyle='#6a1b9a';
+      ctx.beginPath();ctx.arc(rx,cy,4,0,Math.PI*2);ctx.fill();
+      ctx.fillStyle='#444';ctx.font='10px Arial';ctx.textAlign='center';
+      ctx.fillText(i===0?'x₁':'x₂',rx,cy+13);
+    });
+  } else if (tipo===2) {
+    ctx.fillStyle='#e65100';
+    ctx.beginPath();ctx.arc(cx,cy,4,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle='#e65100';ctx.font='bold 10px Arial';ctx.textAlign='center';
+    ctx.fillText('x₀',cx,cy+13);
+  }
+
+  // Label
+  ctx.fillStyle='#333';ctx.font='bold 10px Arial';ctx.textAlign='center';
+  const label = tipo===1?'✓ Soluzione esterna':tipo===2?'✓ Tutto ℝ eccetto x₀':'✓ Sempre vera';
+  ctx.fillText(label,W/2,H-6);
+}
+
+window.addEventListener('load', () => {
+  updateSim1();
+  testVal();
+  drawCaso('cv-caso1',1);
+  drawCaso('cv-caso2',2);
+  drawCaso('cv-caso3',3);
+  if (window.MathJax) MathJax.typesetPromise();
+});
+</script>
+</body>
+</html>

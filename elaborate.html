@@ -1,0 +1,579 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ELABORATE — Disequazioni 2° Grado</title>
+<script>
+window.MathJax = {
+  tex: { inlineMath: [['\\(','\\)'],['$','$']], displayMath: [['\\[','\\]']] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<style>
+  :root { --accent:#1b5e20; --accent2:#388e3c; --bg:#f0f7f0; --card:#fff; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  body { font-family:'Segoe UI',Arial,sans-serif; font-size:1rem; line-height:1.65; background:var(--bg); color:#212121; }
+  .dsa-active * { font-family:Arial,sans-serif!important; font-size:1.1rem!important; line-height:1.9!important; }
+  .dsa-active .hl { background:#ffe082!important; font-weight:700!important; }
+
+  nav { background:var(--accent); color:#fff; padding:0 20px; display:flex; align-items:center; justify-content:space-between; height:54px; position:sticky; top:0; z-index:100; box-shadow:0 2px 8px rgba(0,0,0,.2); }
+  .nav-left { display:flex; align-items:center; gap:14px; }
+  .nav-home { color:#fff; text-decoration:none; font-size:.85rem; opacity:.85; }
+  .nav-title { font-weight:700; }
+  .nav-phase { background:rgba(255,255,255,.2); border-radius:6px; padding:2px 10px; font-size:.82rem; }
+  .dsa-btn { background:rgba(255,255,255,.18); border:1.5px solid rgba(255,255,255,.5); color:#fff; border-radius:8px; padding:5px 12px; font-size:.8rem; cursor:pointer; font-weight:600; }
+  .nav-links { display:flex; gap:8px; align-items:center; }
+  .nav-next, .nav-prev { color:#fff; text-decoration:none; border-radius:7px; padding:6px 14px; font-size:.83rem; font-weight:700; }
+  .nav-next { background:rgba(255,255,255,.25); }
+  .nav-prev { background:rgba(255,255,255,.15); }
+
+  .hero { background:linear-gradient(135deg,#1b5e20,#388e3c,#66bb6a); color:#fff; padding:44px 24px 36px; text-align:center; }
+  .hero-badge { display:inline-block; background:rgba(255,255,255,.2); border:1px solid rgba(255,255,255,.4); border-radius:20px; padding:4px 16px; font-size:.78rem; font-weight:700; letter-spacing:.1em; text-transform:uppercase; margin-bottom:14px; }
+  .hero h1 { font-size:clamp(1.6rem,4vw,2.6rem); font-weight:800; margin-bottom:10px; }
+  .hero-sub { font-size:1rem; opacity:.9; max-width:500px; margin:0 auto; }
+
+  main { max-width:900px; margin:0 auto; padding:32px 20px 60px; }
+
+  .card { background:var(--card); border-radius:14px; padding:24px 28px; margin-bottom:24px; box-shadow:0 2px 10px rgba(0,0,0,.08); }
+  .card-title { font-size:1.1rem; font-weight:700; color:var(--accent); margin-bottom:14px; }
+
+  .scenario-badge { display:inline-flex; align-items:center; gap:6px; background:#e8f5e9; border:1.5px solid #81c784; border-radius:8px; padding:5px 12px; font-size:.82rem; font-weight:700; color:var(--accent); margin-bottom:12px; }
+
+  .context-box { background:#f9fbe7; border-left:4px solid #cddc39; border-radius:0 10px 10px 0; padding:16px 20px; margin:12px 0; font-size:.93rem; }
+  .context-box .ctx-title { font-weight:700; color:#558b2f; margin-bottom:6px; font-size:1rem; }
+
+  .q-box { background:#e8f5e9; border-left:4px solid var(--accent); border-radius:0 10px 10px 0; padding:14px 18px; margin:12px 0; font-size:.92rem; color:#1b5e20; }
+  .q-box strong { display:block; margin-bottom:5px; }
+  .hl { background:#dcedc8; padding:1px 4px; border-radius:3px; }
+
+  .answer-area { width:100%; border:2px solid #a5d6a7; border-radius:8px; padding:10px 14px; font-size:.92rem; font-family:inherit; resize:vertical; min-height:65px; background:#f9fbe7; color:#333; margin-top:8px; }
+  .answer-area:focus { border-color:var(--accent); outline:none; background:#fff; }
+
+  .sol-step { display:flex; gap:12px; margin-bottom:12px; align-items:flex-start; }
+  .step-num { background:var(--accent); color:#fff; border-radius:50%; width:28px; height:28px; display:flex; align-items:center; justify-content:center; font-weight:700; font-size:.85rem; flex-shrink:0; margin-top:2px; }
+  .step-content { flex:1; font-size:.9rem; }
+
+  .sol-box { background:linear-gradient(90deg,#e8f5e9,#f1f8e9); border:2px solid #43a047; border-radius:8px; padding:12px 18px; text-align:center; font-size:1.05rem; color:#1b5e20; font-weight:700; margin-top:8px; }
+
+  .reveal-btn { background:var(--accent); color:#fff; border:none; border-radius:8px; padding:7px 16px; font-size:.86rem; font-weight:700; cursor:pointer; margin-top:8px; }
+  .reveal-content { display:none; margin-top:10px; background:#e8f5e9; border-radius:8px; padding:14px 18px; font-size:.89rem; color:#1b5e20; border-left:4px solid #43a047; }
+  .reveal-content.open { display:block; }
+
+  .math-box { background:#fff8e1; border:1.5px solid #ffd54f; border-radius:8px; padding:12px 18px; text-align:center; margin:10px 0; }
+
+  .sign-table-wrap { overflow-x:auto; margin:10px 0; }
+  .sign-table { border-collapse:collapse; font-size:.84rem; min-width:480px; }
+  .sign-table td { border:1px solid #ddd; padding:7px 10px; text-align:center; }
+  .label-cell { text-align:left; font-weight:600; color:#444; background:#f9f9f9; min-width:120px; }
+  .critical { background:#fffde7; font-weight:700; color:#e65100; }
+  .pos { color:#1b5e20; font-weight:700; background:#f1f8e9; }
+  .neg { color:#b71c1c; font-weight:700; background:#ffebee; }
+  .zero-c { color:#555; font-weight:700; background:#fff8e1; }
+  .product-row td { background:#e8f5e9; font-weight:700; }
+  .product-row .neg { background:#fce4ec!important; }
+  .sol-pos { background:#c8e6c9!important; }
+
+  /* Difficulty level */
+  .level { display:inline-block; border-radius:6px; padding:2px 9px; font-size:.75rem; font-weight:700; margin-left:8px; }
+  .level-a { background:#c8e6c9; color:#1b5e20; }
+  .level-b { background:#fff9c4; color:#f57f17; }
+  .level-c { background:#ffcdd2; color:#b71c1c; }
+  .level-d { background:#e1bee7; color:#6a1b9a; }
+
+  /* Problem card */
+  .prob-card { border:2px solid #a5d6a7; border-radius:12px; padding:20px 24px; margin-bottom:20px; background:#fff; }
+  .prob-header { display:flex; align-items:center; gap:10px; margin-bottom:12px; }
+  .prob-icon { font-size:1.8rem; }
+  .prob-title { font-size:1.05rem; font-weight:700; color:#333; }
+
+  /* Progress */
+  .phase-bar { display:flex; gap:6px; margin-bottom:28px; justify-content:center; }
+  .phase-dot { width:36px; height:8px; border-radius:4px; background:#ddd; }
+  .phase-dot.done { background:#a5d6a7; }
+  .phase-dot.active { background:var(--accent); }
+
+  /* Chart canvas */
+  canvas { display:block; border-radius:8px; background:#fafafa; border:1.5px solid #c8e6c9; }
+
+  .sim-controls { display:flex; gap:16px; flex-wrap:wrap; align-items:center; margin-bottom:12px; }
+  .ctrl-g { display:flex; flex-direction:column; gap:3px; }
+  .ctrl-g label { font-size:.83rem; color:#555; }
+  .ctrl-g input[type=range] { accent-color:var(--accent); width:140px; }
+  .ctrl-g .cv { font-weight:700; color:var(--accent); }
+
+  /* Systems */
+  .system-grid { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+  @media(max-width:600px) { .system-grid { grid-template-columns:1fr; } }
+
+  footer { text-align:center; padding:22px; font-size:.8rem; color:#90a4ae; border-top:1px solid #e0e0e0; }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-left">
+    <a href="index.html" class="nav-home">← Indice</a>
+    <span class="nav-title">Disequazioni 2° Grado</span>
+    <span class="nav-phase">④ ELABORATE</span>
+  </div>
+  <div class="nav-links">
+    <button class="dsa-btn" onclick="toggleDSA()">♿ DSA</button>
+    <a href="explain.html" class="nav-prev">← Explain</a>
+    <a href="evaluate.html" class="nav-next">Evaluate →</a>
+  </div>
+</nav>
+
+<header class="hero">
+  <div class="hero-badge">Fase 4 di 5 · ELABORATE · Applica e Approfondisci</div>
+  <h1>🛠️ Problemi Reali e Applicazioni</h1>
+  <p class="hero-sub">Metti alla prova il metodo in contesti nuovi: profitto, traiettorie, sistemi e frazioni.</p>
+</header>
+
+<main>
+
+  <div class="phase-bar">
+    <div class="phase-dot done"></div>
+    <div class="phase-dot done"></div>
+    <div class="phase-dot done"></div>
+    <div class="phase-dot active"></div>
+    <div class="phase-dot"></div>
+  </div>
+
+  <!-- INTRO -->
+  <div class="card">
+    <div class="card-title">🎯 Obiettivo di questa fase</div>
+    <p style="margin-bottom:10px">Nella fase EXPLAIN hai imparato il metodo. Ora lo <strong>applichi a situazioni nuove</strong>.
+    I problemi sono graduati per difficoltà:</p>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;font-size:.85rem">
+      <span class="level level-a">⭐ Livello A — Base</span>
+      <span class="level level-b">⭐⭐ Livello B — Intermedio</span>
+      <span class="level level-c">⭐⭐⭐ Livello C — Avanzato</span>
+      <span class="level level-d">⭐⭐⭐⭐ Livello D — Sfida</span>
+    </div>
+  </div>
+
+  <!-- ══ SEZIONE A: PROBLEMI REALI ══ -->
+  <h2 style="font-size:1.15rem;font-weight:700;color:#333;margin-bottom:16px">🌍 Problemi nel Mondo Reale</h2>
+
+  <!-- Problema 1: Profitto -->
+  <div class="prob-card">
+    <div class="prob-header">
+      <div class="prob-icon">💼</div>
+      <div>
+        <div class="prob-title">Problema 1 — Il Profitto dell'Azienda</div>
+        <span class="level level-a">⭐ Livello A</span>
+      </div>
+    </div>
+
+    <div class="context-box">
+      <div class="ctx-title">📋 Contesto</div>
+      <p>Un'azienda di componenti meccanici produce \(x\) pezzi al giorno.
+      Il <strong>profitto giornaliero</strong> (in euro) è dato da:
+      \[P(x) = -x^2 + 10x - 16\]
+      Trova per quali quantità l'azienda <strong>realizza un profitto positivo</strong> (\(P > 0\)).</p>
+    </div>
+
+    <div class="q-box">
+      <strong>💭 Prima di calcolare: cosa ti aspetti?</strong>
+      Produrre troppo poco o troppo è svantaggioso. Dove pensi sia il "punto di pareggio"?
+    </div>
+    <textarea class="answer-area" placeholder="Mi aspetto che il profitto sia positivo per valori di x compresi tra..."></textarea>
+
+    <div style="margin-top:14px">
+      <canvas id="cv-profit" width="500" height="200" style="width:100%;max-width:500px"></canvas>
+    </div>
+
+    <button class="reveal-btn" onclick="toggleReveal('rv-p1')" style="margin-top:12px">📐 Vedi la soluzione completa</button>
+    <div class="reveal-content" id="rv-p1">
+      <div class="sol-step">
+        <div class="step-num">1</div>
+        <div class="step-content">Forma normale: \(-x^2 + 10x - 16 > 0\)<br>
+        Moltiplico per \(-1\) (inverto!): \(x^2 - 10x + 16 &lt; 0\)</div>
+      </div>
+      <div class="sol-step">
+        <div class="step-num">3</div>
+        <div class="step-content">\(\Delta = 100 - 64 = 36 > 0\)<br>
+        \(x_1 = \dfrac{10 - 6}{2} = 2\), &nbsp; \(x_2 = \dfrac{10+6}{2} = 8\)</div>
+      </div>
+      <div class="sol-step">
+        <div class="step-num">5</div>
+        <div class="step-content">Con \(a=1>0\) e \(&lt;0\): soluzione <strong>interna</strong>.
+        <div class="sol-box">\(S = (2, 8)\) — L'azienda guadagna producendo tra 3 e 7 pezzi al giorno.</div>
+        </div>
+      </div>
+      <p style="font-size:.85rem;color:#555;margin-top:8px">
+        📌 Nota: \(x\) deve essere intero positivo, quindi \(x \in \{3, 4, 5, 6, 7\}\).
+        Il profitto massimo si ha in \(x = 5\) (vertice della parabola).
+      </p>
+    </div>
+  </div>
+
+  <!-- Problema 2: Traiettoria -->
+  <div class="prob-card">
+    <div class="prob-header">
+      <div class="prob-icon">🏹</div>
+      <div>
+        <div class="prob-title">Problema 2 — La Gittata del Proiettile</div>
+        <span class="level level-a">⭐ Livello A</span>
+      </div>
+    </div>
+
+    <div class="context-box">
+      <div class="ctx-title">📋 Contesto</div>
+      <p>In un simulatore di fisica meccanica, un proiettile viene lanciato con una traiettoria
+      descritta da: \[y(x) = -\frac{1}{4}x^2 + 3x\]
+      dove \(x\) è la distanza orizzontale (m) e \(y\) è l'altezza (m).
+      Per quale intervallo di \(x\) il proiettile vola <strong>ad almeno 5 m dal suolo</strong>?</p>
+    </div>
+
+    <div class="q-box">
+      <strong>📐 Imposta la disequazione:</strong>
+      Traduci la domanda in matematica, poi risolvi.
+    </div>
+    <textarea class="answer-area" placeholder="La condizione y ≥ 5 diventa... → risolvo..."></textarea>
+
+    <button class="reveal-btn" onclick="toggleReveal('rv-p2')">Vedi soluzione</button>
+    <div class="reveal-content" id="rv-p2">
+      <div class="sol-step">
+        <div class="step-num">→</div>
+        <div class="step-content">Condizione: \(-\dfrac{1}{4}x^2 + 3x \geq 5\)<br>
+        Moltiplico per \(-4\) (inverto!): \(x^2 - 12x + 20 \leq 0\)</div>
+      </div>
+      <div class="sol-step">
+        <div class="step-num">3</div>
+        <div class="step-content">\(\Delta = 144 - 80 = 64\) → \(x_1 = 2\), \(x_2 = 10\)</div>
+      </div>
+      <div class="sol-step">
+        <div class="step-num">5</div>
+        <div class="step-content">Con \(a=1>0\) e \(\leq 0\): interno con estremi inclusi.
+        <div class="sol-box">\(S = [2, 10]\) — Il proiettile vola sopra i 5 m per una distanza di 8 m.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Problema 3: Area -->
+  <div class="prob-card">
+    <div class="prob-header">
+      <div class="prob-icon">🔲</div>
+      <div>
+        <div class="prob-title">Problema 3 — L'Area del Rettangolo</div>
+        <span class="level level-b">⭐⭐ Livello B</span>
+      </div>
+    </div>
+
+    <div class="context-box">
+      <div class="ctx-title">📋 Contesto</div>
+      <p>Un rettangolo ha il lato lungo che misura \((x+3)\) cm e il lato corto \((x-1)\) cm.
+      Determina per quali valori di \(x\):
+      <ol style="margin-left:20px;margin-top:6px">
+        <li>Il rettangolo esiste (entrambi i lati positivi)</li>
+        <li>L'area è <strong>maggiore di 12 cm²</strong></li>
+      </ol></p>
+    </div>
+
+    <button class="reveal-btn" onclick="toggleReveal('rv-p3')">Vedi soluzione</button>
+    <div class="reveal-content" id="rv-p3">
+      <div class="sol-step">
+        <div class="step-num">A</div>
+        <div class="step-content"><strong>Esiste se:</strong> \(x+3>0 \Rightarrow x>-3\) e \(x-1>0 \Rightarrow x>1\)<br>
+        Insieme: \(x > 1\)</div>
+      </div>
+      <div class="sol-step">
+        <div class="step-num">B</div>
+        <div class="step-content"><strong>Area:</strong> \(A = (x+3)(x-1) = x^2+2x-3\)<br>
+        Condizione: \(x^2+2x-3 > 12 \Rightarrow x^2+2x-15 > 0\)<br>
+        \(\Delta = 4+60 = 64\) → \(x_1 = \dfrac{-2-8}{2} = -5\), \(x_2 = \dfrac{-2+8}{2} = 3\)<br>
+        Soluzione della disequazione: \(x &lt; -5\) oppure \(x > 3\)</div>
+      </div>
+      <div class="sol-step">
+        <div class="step-num">∩</div>
+        <div class="step-content"><strong>Interseziono</strong> con la condizione di esistenza \(x > 1\):
+        <div class="sol-box">\(S = (3, +\infty)\) — Il rettangolo esiste e ha area \(> 12\) per \(x > 3\).</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ SEZIONE B: SISTEMI ══ -->
+  <h2 style="font-size:1.15rem;font-weight:700;color:#333;margin:28px 0 16px">🔗 Sistemi di Disequazioni</h2>
+
+  <div class="card">
+    <div class="card-title">💡 Come si risolvono i sistemi</div>
+    <p style="margin-bottom:10px;font-size:.93rem">
+      Un <strong>sistema di disequazioni</strong> richiede che tutte le condizioni siano soddisfatte <em>simultaneamente</em>.
+      La soluzione è l'<strong>intersezione</strong> (\(\cap\)) delle singole soluzioni.
+    </p>
+    <div class="math-box">\[\begin{cases} f_1(x) > 0 \\ f_2(x) \leq 0 \end{cases} \Rightarrow S = S_1 \cap S_2\]</div>
+    <p style="font-size:.88rem;color:#555">Si risolve ciascuna disequazione separatamente, poi si trovano i valori di \(x\) in comune.</p>
+  </div>
+
+  <!-- Sistema 1 -->
+  <div class="prob-card">
+    <div class="prob-header">
+      <div class="prob-icon">⚙️</div>
+      <div>
+        <div class="prob-title">Sistema 1 — Misto 1° e 2° grado</div>
+        <span class="level level-b">⭐⭐ Livello B</span>
+      </div>
+    </div>
+
+    <div class="math-box" style="text-align:left;padding:14px 20px">
+      \[\begin{cases} x^2 - 4 > 0 \\ 2x - 1 \leq 5 \end{cases}\]
+    </div>
+
+    <div class="q-box">
+      <strong>📐 Procedura:</strong>
+      Risolvi separatamente le due disequazioni, poi calcola l'intersezione sulla retta numerica.
+    </div>
+    <textarea class="answer-area" placeholder="Disequazione 1: x²−4 > 0 → ...
+Disequazione 2: 2x−1 ≤ 5 → ...
+Intersezione: ..."></textarea>
+
+    <button class="reveal-btn" onclick="toggleReveal('rv-s1')">Soluzione</button>
+    <div class="reveal-content" id="rv-s1">
+      <strong>Dis. 1:</strong> \(x^2-4>0 \Rightarrow (x-2)(x+2)>0 \Rightarrow x &lt; -2\) oppure \(x > 2\)<br>
+      <strong>Dis. 2:</strong> \(2x-1 \leq 5 \Rightarrow 2x \leq 6 \Rightarrow x \leq 3\)<br>
+      <strong>Intersezione:</strong>
+      <div class="sol-box">\(S = (-\infty,-2) \cup (2,3]\)</div>
+      <p style="font-size:.84rem;margin-top:8px;color:#555">📊 Visualizza sulla retta numerica: Dis.1 copre \((-∞,-2)\cup(2,+∞)\), Dis.2 copre \((-∞,3]\). L'intersezione esclude \([-2,2]\) e \((3,+\infty)\).</p>
+    </div>
+  </div>
+
+  <!-- Sistema 2 -->
+  <div class="prob-card">
+    <div class="prob-header">
+      <div class="prob-icon">🔧</div>
+      <div>
+        <div class="prob-title">Sistema 2 — Due disequazioni di 2° grado</div>
+        <span class="level level-c">⭐⭐⭐ Livello C</span>
+      </div>
+    </div>
+
+    <div class="math-box" style="text-align:left;padding:14px 20px">
+      \[\begin{cases} x^2 - 5x + 6 \leq 0 \\ x^2 - x - 2 > 0 \end{cases}\]
+    </div>
+
+    <button class="reveal-btn" onclick="toggleReveal('rv-s2')">Soluzione dettagliata</button>
+    <div class="reveal-content" id="rv-s2">
+      <div class="sol-step">
+        <div class="step-num">1</div>
+        <div class="step-content"><strong>Dis. 1:</strong> \(x^2-5x+6 \leq 0\) → radici: \(x_1=2, x_2=3\) → \(S_1 = [2,3]\)</div>
+      </div>
+      <div class="sol-step">
+        <div class="step-num">2</div>
+        <div class="step-content"><strong>Dis. 2:</strong> \(x^2-x-2>0\) → radici: \(x_1=-1, x_2=2\) → \(S_2 = (-\infty,-1)\cup(2,+\infty)\)</div>
+      </div>
+      <div class="sol-step">
+        <div class="step-num">∩</div>
+        <div class="step-content">
+          \(S = S_1 \cap S_2 = [2,3] \cap \left[(-\infty,-1)\cup(2,+\infty)\right]\)<br>
+          <div class="sol-box">\(S = (2, 3]\)</div>
+          <p style="font-size:.84rem;color:#555;margin-top:6px">Il punto \(x=2\) è incluso in \(S_1\) ma non in \(S_2\) (escluso), quindi non è nella soluzione finale.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ SEZIONE C: DISEQUAZIONI FRATTE ══ -->
+  <h2 style="font-size:1.15rem;font-weight:700;color:#333;margin:28px 0 16px">🧮 Disequazioni Fratte</h2>
+
+  <div class="card">
+    <div class="card-title">⚠️ La Regola d'Oro per le Frazioni</div>
+    <div style="background:#ffebee;border-left:4px solid #e53935;border-radius:0 8px 8px 0;padding:14px 18px;margin-bottom:12px">
+      <p><strong>MAI moltiplicare per il denominatore!</strong><br>
+      Non sai se è positivo o negativo, quindi non sai se invertire il verso.</p>
+    </div>
+    <p style="font-size:.93rem;margin-bottom:8px"><strong>Metodo corretto:</strong> costruisci la tabella dei segni di numeratore e denominatore separatamente.</p>
+    <div class="math-box">\[\frac{N(x)}{D(x)} > 0 \iff N(x) \cdot D(x) > 0 \quad \text{(stessi segni)}\]</div>
+    <p style="font-size:.85rem;color:#b71c1c">⚠️ Le radici di \(D(x)=0\) sono <strong>sempre escluse</strong> dalla soluzione!</p>
+  </div>
+
+  <!-- Fratta 1 -->
+  <div class="prob-card">
+    <div class="prob-header">
+      <div class="prob-icon">➗</div>
+      <div>
+        <div class="prob-title">Disequazione Fratta 1</div>
+        <span class="level level-c">⭐⭐⭐ Livello C</span>
+      </div>
+    </div>
+
+    <div class="math-box">\[\frac{x^2 - 1}{x - 2} \geq 0\]</div>
+
+    <div class="q-box">
+      <strong>📐 Passi suggeriti:</strong>
+      1) Fattorizza \(x^2-1\) &nbsp; 2) Trova tutti i valori critici (radici di N e D)
+      &nbsp; 3) Costruisci la tabella &nbsp; 4) Ricorda: \(x=2\) è escluso!
+    </div>
+    <textarea class="answer-area" placeholder="Fattorizzo: x²−1 = (x−1)(x+1)
+Valori critici (in ordine): ...
+Tabella dei segni:
+...
+Soluzione S = ..."></textarea>
+
+    <button class="reveal-btn" onclick="toggleReveal('rv-f1')">Soluzione completa</button>
+    <div class="reveal-content" id="rv-f1">
+      <div class="sol-step">
+        <div class="step-num">1</div>
+        <div class="step-content">Fattorizzo: \(\dfrac{(x-1)(x+1)}{x-2} \geq 0\)<br>
+        Valori critici (in ordine): \(-1, 1, 2\)</div>
+      </div>
+      <div class="sol-step">
+        <div class="step-num">2</div>
+        <div class="step-content">
+          <div class="sign-table-wrap">
+            <table class="sign-table">
+              <thead>
+                <tr>
+                  <td class="label-cell"></td>
+                  <td style="background:#f5f5f5;font-size:.78rem">\(x&lt;-1\)</td>
+                  <td class="critical">−1</td>
+                  <td style="background:#f5f5f5;font-size:.78rem">\(-1,1\)</td>
+                  <td class="critical">1</td>
+                  <td style="background:#f5f5f5;font-size:.78rem">\(1,2\)</td>
+                  <td class="critical" style="background:#ffcdd2">2</td>
+                  <td style="background:#f5f5f5;font-size:.78rem">\(x&gt;2\)→</td>
+                </tr>
+              </thead>
+              <tbody>
+                <tr><td class="label-cell">\(x+1\)</td><td class="neg">−</td><td class="zero-c">0</td><td class="pos">+</td><td class="pos">+</td><td class="pos">+</td><td class="pos">+</td><td class="pos">+</td></tr>
+                <tr><td class="label-cell">\(x-1\)</td><td class="neg">−</td><td class="neg">−</td><td class="neg">−</td><td class="zero-c">0</td><td class="pos">+</td><td class="pos">+</td><td class="pos">+</td></tr>
+                <tr><td class="label-cell">\(x-2\)</td><td class="neg">−</td><td class="neg">−</td><td class="neg">−</td><td class="neg">−</td><td class="neg">−</td><td class="zero-c">✗</td><td class="pos">+</td></tr>
+                <tr class="product-row">
+                  <td class="label-cell">Frazione</td>
+                  <td class="neg">−</td><td class="zero-c">0</td><td class="pos sol-pos">⊕</td><td class="zero-c">0</td><td class="neg">−</td><td style="background:#ffcdd2;font-weight:700">✗</td><td class="pos sol-pos">⊕</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+      <div class="sol-step">
+        <div class="step-num">3</div>
+        <div class="step-content">Cerco ⊕ e 0 (con ≥), escludo \(x=2\) (denominatore nullo):
+        <div class="sol-box">\(S = [-1, 1] \cup (2, +\infty)\)</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ SEZIONE D: PROBLEMA SFIDA ══ -->
+  <h2 style="font-size:1.15rem;font-weight:700;color:#333;margin:28px 0 16px">🏆 Problema Sfida</h2>
+
+  <div class="prob-card" style="border-color:#ce93d8">
+    <div class="prob-header">
+      <div class="prob-icon">🎖️</div>
+      <div>
+        <div class="prob-title">Il Prezzo Ottimale</div>
+        <span class="level level-d">⭐⭐⭐⭐ Livello D</span>
+      </div>
+    </div>
+
+    <div class="context-box" style="background:#f3e5f5;border-color:#ce93d8">
+      <div class="ctx-title" style="color:#6a1b9a">📋 Contesto</div>
+      <p>Un negozio vende articoli a \(p\) euro. Al prezzo di 10€ vende 100 pezzi.
+      Per ogni euro in più di prezzo, vende 5 pezzi in meno.<br>
+      Il <strong>ricavo</strong> è: \(R(p) = p \cdot (100 - 5(p-10)) = p \cdot (150 - 5p) = -5p^2 + 150p\)<br>
+      Trova i prezzi per cui il ricavo è <strong>almeno 1000€</strong>.</p>
+    </div>
+
+    <textarea class="answer-area" rows="6"
+      placeholder="Imposto: R(p) ≥ 1000
+-5p² + 150p ≥ 1000
+...
+Risolvo...
+Soluzione S = ...
+Interpretazione economica: ..."></textarea>
+
+    <button class="reveal-btn" onclick="toggleReveal('rv-sfida')" style="background:#6a1b9a">Rivela soluzione</button>
+    <div class="reveal-content" id="rv-sfida" style="border-color:#6a1b9a;color:#4a148c;background:#f3e5f5">
+      <strong>Impostazione:</strong> \(-5p^2+150p \geq 1000\)<br>
+      Divido per \(-5\) (inverto!): \(p^2 - 30p + 200 \leq 0\)<br>
+      \(\Delta = 900-800=100\) → \(p_1 = \dfrac{30-10}{2}=10\), \(p_2=\dfrac{30+10}{2}=20\)<br>
+      <div class="sol-box" style="background:#e1bee7;border-color:#9c27b0;color:#4a148c">
+        \(S = [10, 20]\) — Il prezzo deve essere tra <strong>10€ e 20€</strong> per ottenere un ricavo di almeno 1000€.
+      </div>
+      <p style="font-size:.84rem;margin-top:8px">📌 Il ricavo massimo si ha al prezzo di <strong>15€</strong> (vertice): \(R(15) = -5 \cdot 225 + 150 \cdot 15 = 1125€\).</p>
+    </div>
+  </div>
+
+  <!-- NAVIGAZIONE -->
+  <div class="card" style="border-left:4px solid var(--accent);text-align:center">
+    <p style="margin-bottom:16px;font-size:.95rem">Hai completato la fase ELABORATE! Sei pronto/a per la verifica finale?</p>
+    <a href="evaluate.html" style="display:inline-flex;align-items:center;gap:8px;background:var(--accent);color:#fff;text-decoration:none;border-radius:10px;padding:12px 28px;font-weight:700;font-size:1rem">
+      Avanti: EVALUATE — Verifica le tue Competenze →
+    </a>
+  </div>
+
+</main>
+
+<footer>
+  Prof. Lascala Marco · ELABORATE — Fase 4/5 &nbsp;|&nbsp;
+  <a href="index.html" style="color:#90a4ae">← Torna all'indice</a>
+</footer>
+
+<script>
+function toggleDSA() { document.body.classList.toggle('dsa-active'); }
+function toggleReveal(id) { document.getElementById(id).classList.toggle('open'); if(window.MathJax) MathJax.typesetPromise(); }
+
+/* Profit canvas */
+function drawProfit() {
+  const cv = document.getElementById('cv-profit'); if(!cv) return;
+  const ctx = cv.getContext('2d');
+  const W=cv.width, H=cv.height;
+  const PAD={l:50,r:20,t:20,b:40};
+  const gW=W-PAD.l-PAD.r, gH=H-PAD.t-PAD.b;
+  const XMIN=-1, XMAX=12, YMIN=-20, YMAX=12;
+  const toX=x=>PAD.l+(x-XMIN)/(XMAX-XMIN)*gW;
+  const toY=y=>PAD.t+gH-(y-YMIN)/(YMAX-YMIN)*gH;
+  const f=x=>-x*x+10*x-16;
+
+  ctx.clearRect(0,0,W,H);
+  ctx.fillStyle='#fafff8'; ctx.fillRect(0,0,W,H);
+
+  // Shade positive zone
+  ctx.fillStyle='rgba(200,230,201,.5)';
+  ctx.fillRect(toX(2),PAD.t,toX(8)-toX(2),gH);
+  ctx.fillStyle='rgba(255,205,210,.4)';
+  ctx.fillRect(PAD.l,PAD.t,toX(2)-PAD.l,gH);
+  ctx.fillRect(toX(8),PAD.t,W-PAD.r-toX(8),gH);
+
+  // Grid
+  ctx.strokeStyle='#e0e0e0'; ctx.lineWidth=1;
+  for(let x=0;x<=12;x+=2){ const px=toX(x); ctx.beginPath();ctx.moveTo(px,PAD.t);ctx.lineTo(px,PAD.t+gH);ctx.stroke(); ctx.fillStyle='#888';ctx.font='10px Arial';ctx.textAlign='center';ctx.fillText(x,px,PAD.t+gH+14); }
+  for(let y=YMIN;y<=YMAX;y+=4){ const py=toY(y); ctx.beginPath();ctx.moveTo(PAD.l,py);ctx.lineTo(W-PAD.r,py);ctx.stroke(); ctx.fillStyle='#888';ctx.font='10px Arial';ctx.textAlign='right';ctx.fillText(y,PAD.l-3,py+3); }
+
+  // Axes
+  const ay=toY(0), ax=toX(0);
+  ctx.strokeStyle='#444'; ctx.lineWidth=1.5;
+  ctx.beginPath();ctx.moveTo(PAD.l,ay);ctx.lineTo(W-PAD.r,ay);ctx.stroke();
+  ctx.beginPath();ctx.moveTo(ax,PAD.t);ctx.lineTo(ax,PAD.t+gH);ctx.stroke();
+
+  // Parabola
+  ctx.strokeStyle='#1b5e20'; ctx.lineWidth=2.5;
+  ctx.beginPath(); let first=true;
+  for(let px=PAD.l;px<=W-PAD.r;px++){
+    const x=XMIN+(px-PAD.l)/gW*(XMAX-XMIN);
+    const y=toY(f(x));
+    if(y<-20||y>H+20){first=true;continue;}
+    if(first){ctx.moveTo(px,y);first=false;}else ctx.lineTo(px,y);
+  }
+  ctx.stroke();
+
+  // Roots
+  [2,8].forEach((r,i)=>{ ctx.fillStyle='#e53935'; ctx.beginPath();ctx.arc(toX(r),ay,5,0,Math.PI*2);ctx.fill(); ctx.fillStyle='#e53935';ctx.font='bold 10px Arial';ctx.textAlign='center';ctx.fillText('x'+(i+1)+'='+r,toX(r),ay-10); });
+
+  // Vertex
+  ctx.fillStyle='#1b5e20'; ctx.beginPath();ctx.arc(toX(5),toY(9),5,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle='#1b5e20';ctx.font='bold 10px Arial';ctx.textAlign='left';ctx.fillText('max: P(5)=9',toX(5)+8,toY(9)-5);
+
+  ctx.fillStyle='#555';ctx.font='11px Arial';ctx.textAlign='center';ctx.fillText('x (pezzi)',PAD.l+gW/2,H-4);
+  ctx.save();ctx.translate(12,PAD.t+gH/2);ctx.rotate(-Math.PI/2);ctx.fillText('P(x) = profitto',0,0);ctx.restore();
+}
+
+window.addEventListener('load',()=>{ drawProfit(); if(window.MathJax) MathJax.typesetPromise(); });
+</script>
+</body>
+</html>
